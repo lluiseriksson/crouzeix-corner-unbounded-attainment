@@ -335,3 +335,56 @@ def test_theorem5a_subtracted_double_layer_operator_identities():
                 GA[i, j] += re2 + 1j * im2
 
     assert float(linalg.norm((fA + GA.conj().T) - S0_f, 2)) < 1e-10
+
+@pytest.mark.parametrize("gamma", [math.pi / 3, math.pi / 2, 2.0 * math.pi / 3])
+def test_theorem4b_circular_segment_mobius_pullback_and_scaling(gamma: float):
+    """For circular segment K_gamma = {Im z > 0} cap D(-i cot gamma, csc gamma),
+    verify M^{-1}(A) = (A - I)(A + I)^{-1} for A with W(A) subset cl({0 < arg w < gamma})
+    satisfies Im(B) >= 0 and strictly W(B) subset D(-i cot gamma, csc gamma)."""
+    cot_g = math.cos(gamma) / math.sin(gamma)
+    csc_g = 1.0 / math.sin(gamma)
+    alpha = 0.5 * gamma
+    # A0 in S_alpha rotated by e^{i*alpha} lies in W_gamma = {0 < arg w < gamma}
+    A_sym = np.array([[1.0, 2.0 * math.sin(alpha)], [0.0, 1.0]], dtype=complex)
+    A = np.exp(1j * alpha) * A_sym
+    B = (A - np.eye(2)) @ linalg.inv(A + np.eye(2))
+
+    # 1. Im(B) >= 0
+    im_B = (B - B.conj().T) / (2j)
+    assert float(np.min(linalg.eigvalsh(im_B))) >= -1e-12
+
+    # 2. ||B + i cot(gamma) I|| <= csc(gamma) and strictly w(B + i cot(gamma) I) < csc(gamma)
+    shifted = B + 1j * cot_g * np.eye(2)
+    assert float(linalg.norm(shifted, 2)) <= csc_g + 1e-12
+    assert numerical_radius_approx(shifted) < csc_g - 1e-3
+
+
+def test_lemma71_exact_2x2_paulsen_similarity_and_quadrant_sqrt2():
+    """Verify the exact 2x2 formula psi_D(B) = psi_cb,D(B) = max(1, ||B||) via
+    B_rot = [[0, u], [rho^2/u, 0]] and S = diag(1, 1/u), and verify C(S_{pi/4}, 2) <= sqrt(2)
+    over 5000 random non-normal pairs in Q_1 = {Re z > 0, Im z > 0}."""
+    for rho, g in [(0.2, 1.5), (0.5, 1.0), (0.5, 1.8), (0.8, 0.5)]:
+        B = np.array([[-rho, g], [0.0, rho]], dtype=complex)
+        u = 0.5 * (g + math.sqrt(g * g + 4.0 * rho * rho))
+        assert float(linalg.norm(B, 2)) == pytest.approx(u, rel=1e-12)
+        B_rot = np.array([[0.0, u], [rho * rho / u, 0.0]], dtype=complex)
+        assert float(linalg.norm(B, "fro")) == pytest.approx(float(linalg.norm(B_rot, "fro")), rel=1e-12)
+        S = np.diag([1.0, 1.0 / u])
+        C = linalg.inv(S) @ B_rot @ S
+        assert float(linalg.norm(C, 2)) == pytest.approx(1.0, rel=1e-12)
+
+    rng = np.random.default_rng(2026)
+    N = 5000
+    x1 = np.exp(rng.uniform(-3.0, 3.0, N))
+    x2 = np.exp(rng.uniform(-3.0, 3.0, N))
+    y1 = np.exp(rng.uniform(-3.0, 3.0, N))
+    y2 = np.exp(rng.uniform(-3.0, 3.0, N))
+    l1 = x1 + 1j * y1
+    l2 = x2 + 1j * y2
+    b = np.sqrt(np.minimum(x1 * x2, y1 * y2))
+    w1, w2 = l1 * l1, l2 * l2
+    s_ph = np.abs(w2 - w1) / np.abs(w2 - np.conj(w1))
+    rho = s_ph / (1.0 + np.sqrt(np.maximum(0.0, 1.0 - s_ph * s_ph)))
+    gamma = 4.0 * b * rho / np.abs(l2 - l1)
+    psi_vals = np.maximum(1.0, 0.5 * (gamma + np.sqrt(gamma * gamma + 4.0 * rho * rho)))
+    assert float(np.max(psi_vals)) <= math.sqrt(2.0) + 1e-12

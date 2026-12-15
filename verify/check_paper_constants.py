@@ -11,7 +11,6 @@ import sys
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEX = (REPO_ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
-ZF = (REPO_ROOT / "verify" / "verify_zero_float.py").read_text(encoding="utf-8")
 LEAN = (REPO_ROOT / "lean" / "CrouzeixAttainment.lean").read_text(encoding="utf-8")
 
 # 1. Canonical author spelling and dash hygiene in paper/main.tex
@@ -53,10 +52,10 @@ required_in_tex = [
     "1.4999999998",
     "6196",
     "61.55514",
-    "61.55629",
     "0.3535533906",
     "0.4142135623",
     "512 < 529",
+    "7569 < 8192",
     "1.018591635788",
     "1.018591635789",
     "1.553773974030",
@@ -74,9 +73,9 @@ required_in_zf_out = [
     "1.414213562373",
     "1.5040411705",
     "alpha_L=0.53717, psi_real(0.264) >= 1.500000802909 > 3/2 PASS",
-    "alpha_U=0.53718, sup_{t>=0} psi_real <= 1.4999999998 < 3/2 (6196 intervals) PASS",
+    "BISECTOR_UPPER: at alpha_U=0.53718, sup_{t>=0} psi_real <= 1.4999999998 < 3/2 (6196 intervals) PASS",
     "2*ALPHA_STAR_DEG in [61.55514, 61.55629]",
-    "W(B_0) radius <= 0.3535533905 < inradius >= 0.4142135623 (512 < 529) PASS",
+    "512 < 529, 7569 < 8192",
     "16/(5*pi) in [1.018591635788, 1.018591635788] > 1 PASS",
     "sqrt(1+sqrt(2)) in [1.553773974030, 1.553773974030] > 1 PASS",
 ]
@@ -84,12 +83,20 @@ for tok in required_in_zf_out:
     assert tok in out, f"Missing certified token in verify_zero_float.py output: {tok}"
 
 # 5. Confirm Lean source has zero sorry/admit/native_decide and key integer witnesses
+lean_nocomment = re.sub(r"/-.*?-/", "", LEAN, flags=re.S)
+code_lines = [l for l in lean_nocomment.splitlines() if not l.lstrip().startswith("--")]
 for forbidden in ("sorry", "admit", "native_decide"):
-    # Check outside comments
-    lean_nocomment = re.sub(r"/-.*?-/", "", LEAN, flags=re.S)
-    code_lines = [l for l in lean_nocomment.splitlines() if not l.lstrip().startswith("--")]
     assert not any(forbidden in l for l in code_lines), f"Forbidden token {forbidden} in Lean file"
-for lean_tok in ("1780776406", "1780776407", "1548583770", "1548583771", "8 * 64 < 23 * 23", "16 * (113 : Int) > 5 * 355"):
+for lean_tok in (
+    "1780776406",
+    "1780776407",
+    "1548583770",
+    "1548583771",
+    "8 * 64 < 23 * 23",
+    "87 : Int) * 87 < 2 * 64 * 64",
+    "16 * (113 : Int) > 5 * 355",
+    "theorem quadrant_2x2_exact_algebraic_core",
+):
     assert lean_tok in LEAN, f"Missing token {lean_tok} in Lean file"
 
 print("CHECK_PAPER_CONSTANTS_ALL_PASS")

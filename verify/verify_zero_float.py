@@ -322,15 +322,16 @@ def main() -> None:
     assert max_ub < Fraction(3, 2)
     deg_L = alpha_L * 180 / pi_hi
     deg_U = alpha_U * 180 / pi_lo
-    print(f"ALPHA_STAR_UPPER: at alpha_U=0.53718, sup_{{t>=0}} psi_real <= {frac_to_dec(max_ub, 10)} < 3/2 ({intervals_checked} intervals) PASS")
+    print(f"BISECTOR_UPPER: at alpha_U=0.53718, sup_{{t>=0}} psi_real <= {frac_to_dec(max_ub, 10)} < 3/2 ({intervals_checked} intervals) PASS")
     print(f"ALPHA_STAR_DEG in [{frac_to_dec(deg_L, 5)}, {frac_to_dec(deg_U, 5)}], 2*ALPHA_STAR_DEG in [{frac_to_dec(2*deg_L, 5)}, {frac_to_dec(2*deg_U, 5)}]")
 
     # 4. Exact Mobius pull-back strict interiority for L_{pi/4} (Theorem 4(b))
     assert 8 * 64 == 512 < 529 == 23 * 23
+    assert 87 * 87 == 7569 < 8192 == 2 * 64 * 64
     inrad_lo = sq2_lo - 1
     wrad_hi = round_up(Fraction(1, 2) / sq2_lo, 100)
     assert wrad_hi < inrad_lo
-    print(f"LENS_PI4_STRICT_INTERIOR: W(B_0) radius <= {frac_to_dec(wrad_hi, 10)} < inradius >= {frac_to_dec(inrad_lo, 10)} (512 < 529) PASS")
+    print(f"LENS_PI4_STRICT_INTERIOR: W(B_0) radius <= {frac_to_dec(wrad_hi, 10)} < 23/64 < inradius >= {frac_to_dec(inrad_lo, 10)} (512 < 529, 7569 < 8192) PASS")
 
     # 5. Universal Hadamard convex tail dominance at alpha = pi/4 (Theorem 6)
     tail_lo = round_down(Fraction(16, 5) / pi_hi, 100)

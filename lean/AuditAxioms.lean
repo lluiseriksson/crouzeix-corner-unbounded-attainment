@@ -11,3 +11,5 @@ import CrouzeixAttainment
 #print axioms CrouzeixAttainment.sylvester_decoupling_strict_margin
 #print axioms CrouzeixAttainment.disk_contact_collinearity
 #print axioms CrouzeixAttainment.lens_pi4_and_hadamard_certificates
+#print axioms CrouzeixAttainment.quadrant_2x2_exact_algebraic_core
+#print axioms CrouzeixAttainment.lens_pi4_both_separator_bounds

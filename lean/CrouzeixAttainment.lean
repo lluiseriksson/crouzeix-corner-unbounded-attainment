@@ -351,4 +351,74 @@ theorem lens_pi4_and_hadamard_certificates :
     ∧ 2 * (2 : Int) + 2 * 1 = 6 := by
   decide
 
+
+/-- Theorem 5(c) exact 2x2 right-angle sector identity (Q_1 = e^{i*pi/4} S_{pi/4}):
+    For all integers s >= d > 0 (representing s/d >= 1) and u >= 0 (representing u/d^2 >= 0):
+    (1) (4*s^2 + u) * (4*d^2 + u) >= (4*s*d + u)^2, and
+    (2) (16*s*d + u)^2 >= 32 * (4*d^2 + 4*s^2 + u) * d^2.
+    These two polynomial squares imply C(S_{pi/4}, 2) = C_cb(S_{pi/4}, 2) = sqrt(2). -/
+theorem quadrant_2x2_exact_algebraic_core
+    (s d u : Int)
+    (hd : 0 < d) (hs : d ≤ s) (hu : 0 ≤ u) :
+    (4 * s * d + u) * (4 * s * d + u) ≤ (4 * s * s + u) * (4 * d * d + u)
+    ∧ 32 * (4 * d * d + 4 * s * s + u) * (d * d) ≤ (16 * s * d + u) * (16 * s * d + u) := by
+  have h1_id :
+      (4 * s * s + u) * (4 * d * d + u) - (4 * s * d + u) * (4 * s * d + u)
+        = 4 * ((s - d) * (s - d)) * u := by
+    simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub]
+    have t1 : 4 * s * s * (4 * d * d) = 4 * s * d * (4 * s * d) := by ac_rfl
+    have t2 : 4 * s * s * u = 4 * (s * s) * u := by ac_rfl
+    have t3 : u * (4 * d * d) = 4 * (d * d) * u := by ac_rfl
+    have t4 : 4 * s * d * u = 4 * (s * d) * u := by ac_rfl
+    have t5 : u * (4 * s * d) = 4 * (s * d) * u := by ac_rfl
+    have t6 : 4 * (d * s) * u = 4 * (s * d) * u := by ac_rfl
+    rw [t1, t2, t3, t4, t5, t6]
+    omega
+  have h1_nonneg : 0 ≤ 4 * ((s - d) * (s - d)) * u := by
+    have hsq : 0 ≤ (s - d) * (s - d) := sq_nonneg (s - d)
+    have h4 : 0 ≤ 4 * ((s - d) * (s - d)) := by omega
+    exact Int.mul_nonneg h4 hu
+  have h2_id :
+      (16 * s * d + u) * (16 * s * d + u) - 32 * (4 * d * d + 4 * s * s + u) * (d * d)
+        = 128 * (d * d) * ((s - d) * (s + d)) + 32 * d * (s - d) * u + u * u := by
+    simp only [Int.add_mul, Int.mul_add, Int.sub_mul, Int.mul_sub]
+    have a1 : 16 * s * d * (16 * s * d) = 256 * (s * s * d * d) := by
+      have : 16 * s * d * (16 * s * d) = (16 * 16) * (s * s * d * d) := by ac_rfl
+      exact this
+    have a2 : 16 * s * d * u = 16 * (s * d * u) := by ac_rfl
+    have a3 : u * (16 * s * d) = 16 * (s * d * u) := by ac_rfl
+    have a4 : 32 * (4 * d * d) * (d * d) = 128 * (d * d * d * d) := by
+      have : 32 * (4 * d * d) * (d * d) = (32 * 4) * (d * d * d * d) := by ac_rfl
+      exact this
+    have a5 : 32 * (4 * s * s) * (d * d) = 128 * (s * s * d * d) := by
+      have : 32 * (4 * s * s) * (d * d) = (32 * 4) * (s * s * d * d) := by ac_rfl
+      exact this
+    have a6 : 32 * u * (d * d) = 32 * (d * d * u) := by ac_rfl
+    have a7 : 128 * (d * d) * (s * s) = 128 * (s * s * d * d) := by ac_rfl
+    have a8 : 128 * (d * d) * (s * d) = 128 * (s * d * d * d) := by ac_rfl
+    have a9 : 128 * (d * d) * (d * s) = 128 * (s * d * d * d) := by ac_rfl
+    have a10 : 128 * (d * d) * (d * d) = 128 * (d * d * d * d) := by ac_rfl
+    have a11 : 32 * d * s * u = 32 * (s * d * u) := by ac_rfl
+    have a12 : 32 * d * d * u = 32 * (d * d * u) := by ac_rfl
+    rw [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
+    omega
+  have hsd : 0 ≤ s - d := by omega
+  have hsp : 0 ≤ s + d := by omega
+  have hdd : 0 ≤ d * d := sq_nonneg d
+  have hp1 : 0 ≤ 128 * (d * d) * ((s - d) * (s + d)) := by
+    have ha : 0 ≤ 128 * (d * d) := by omega
+    have hb : 0 ≤ (s - d) * (s + d) := Int.mul_nonneg hsd hsp
+    exact Int.mul_nonneg ha hb
+  have hp2 : 0 ≤ 32 * d * (s - d) * u := by
+    have ha : 0 ≤ 32 * d := by omega
+    have hb : 0 ≤ 32 * d * (s - d) := Int.mul_nonneg ha hsd
+    exact Int.mul_nonneg hb hu
+  have hp3 : 0 ≤ u * u := sq_nonneg u
+  exact ⟨by omega, by omega⟩
+
+/-- Both sides of the rational separator 1/(2*sqrt(2)) < 23/64 < sqrt(2) - 1:
+    512 < 529 and 87^2 = 7569 < 8192 = 2 * 64^2. -/
+theorem lens_pi4_both_separator_bounds :
+    8 * (64 : Int) < 23 * 23 ∧ (87 : Int) * 87 < 2 * 64 * 64 := by
+  decide
 end CrouzeixAttainment
