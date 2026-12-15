@@ -1,0 +1,1424 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Hp}{\mathbb{H}_+}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ran}{\operatorname{Ran}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\cb}{\mathrm{cb}}
+\newcommand{\psicb}{\psi_{\cb}}
+\newcommand{\Ccb}{C_{\cb}}
+\newcommand{\Kcb}{K_{\cb}}
+
+\title{Attainment of Crouzeix's Scalar and Completely Bounded Constants\\on Cornered and Unbounded Convex Domains}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Section~11 (Open Problem~11, p.~441) and Section~5 (p.~432) of his 2016 survey
+\emph{Some constants related to numerical ranges}, Michel Crouzeix asked whether the
+finite-dimensional completely bounded constant $\Ccb(\Omega, d)$ (as well as the scalar
+constant $C(\Omega, d)$) is attained by a matrix $A \in M_d(\C)$ with numerical range
+$W(A) \subset \cl{\Omega}$, especially on non-$C^2$ domains with corners and on unbounded
+convex domains. While attainment for bounded $C^1$ convex domains was recently established
+in \cite{Eriksson2026C1}, all cornered and unbounded convex domains remained open.
+In this paper we resolve the attainment problem across all finite dimensions $d \ge 2$
+for the canonical unbounded model domains and for broad classes of cornered bounded convex
+domains. Specifically, we prove:
+(1) for every infinite sector $S_\alpha = \{|\arg z| < \alpha\}$ ($\alpha \in (0, \pi/2)$)
+and for the infinite strip $S_0 = \{|\ImPart z| < 1\}$, both $C(\Omega, d)$ and
+$\Ccb(\Omega, d)$ are attained by an interior-spectrum matrix in every dimension $d \ge 2$;
+(2) strict domain-inclusion monotonicity $\psi_{\Omega_2}(A) < \psi_{\Omega_1}(A)$ and
+$\psicb{}_{,\Omega_2}(A) < \psicb{}_{,\Omega_1}(A)$ whenever $\Omega_1 \subsetneq \Omega_2 \subsetneq \C$
+are convex open sets with $\Omega_1$ bounded, $\sigma(A) \subset \Omega_1$, and
+$\psi_{\Omega_1}(A) > 1$ (resp.\ $\psicb{}_{,\Omega_1}(A) > 1$);
+(3) an exact local corner-collapse characterization showing that the supremum of
+$\limsup \psi_\Omega(A_n)$ (resp.\ $\limsup \psicb{}_{,\Omega}(A_n)$) over sequences
+$A_n \to \zeta I_d$ equals $C(S_{\alpha_\zeta}, d)$ (resp.\ $\Ccb(S_{\alpha_\zeta}, d)$),
+yielding a universal attainment criterion;
+(4) unconditional all-dimension attainment for all bounded convex domains with locally
+straight-sided corners (in particular all convex polygons, circular sectors, and ice-cream
+cones) and for all circular convex lenses $L_\alpha$ ($\alpha \in (0, \pi/2)$);
+(5) an explicit completely bounded sector bound
+$\Ccb(S_\alpha) \le \Kcb(\alpha) = \frac{1}{2}(1 + \beta + \sqrt{1 + 6\beta + \beta^2})$
+with $\beta = 1 - 2\alpha/\pi$, combined with a self-contained proof that $C(\Omega, 2) > 3/2$
+for every bounded convex open $\Omega \subsetneq \C$, yielding unconditional attainment
+without regularity or curvature assumptions whenever every corner angle satisfies
+$2\alpha_\zeta \ge 7\pi/10 = 126^\circ$ (for all $d \ge 2$) or
+$2\alpha_\zeta \ge 2\alpha_*$ with $\alpha_* \in [0.53717, 0.53718]\,\mathrm{rad}$
+($2\alpha_* \in [61.55514^\circ, 61.55629^\circ]$, for $d = 2$);
+and (6) a first-order Hadamard variational dominance theorem at arbitrary curved corners.
+All numerical enclosures are certified by zero-float exact rational arithmetic, and the
+core algebraic inequalities are formally verified in Lean~4.36.0.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Omega \subsetneq \C$ be a nonempty convex open set, and let $M_d(\C)$ denote the
+algebra of $d \times d$ complex matrices equipped with the operator norm $\|\cdot\|$
+induced by the Euclidean norm on $\C^d$. For $A \in M_d(\C)$, the numerical range is the
+compact convex set $W(A) = \{\langle A v, v \rangle : v \in \C^d,\ \|v\| = 1\}$.
+Let $H^\infty(\Omega)$ be the Banach algebra of bounded holomorphic functions on $\Omega$
+with norm $\|f\|_\Omega = \sup_{z \in \Omega} |f(z)|$, and for $m \ge 1$ let
+$H^\infty(\Omega; M_m(\C))$ denote the algebra of bounded holomorphic $M_m(\C)$-valued
+functions on $\Omega$ equipped with $\|F\|_\Omega = \sup_{z \in \Omega} \|F(z)\|$.
+Whenever $W(A) \subset \cl{\Omega}$, the scalar and completely bounded functional-calculus
+norms of $A$ on $\Omega$ are defined (see Section~\ref{sec:prelim} for boundary-spectrum
+conventions) by
+\begin{align}\label{eq:psi_def}
+  \psi_\Omega(A) &= \sup \bigl\{ \|f(A)\| : f \in H^\infty(\Omega),\ \|f\|_\Omega \le 1 \bigr\}, \notag \\
+  \psicb{}_{,\Omega}(A) &= \sup_{m \ge 1} \sup \bigl\{ \|F(A)\| : F \in H^\infty(\Omega; M_m(\C)),\ \|F\|_\Omega \le 1 \bigr\},
+\end{align}
+and the corresponding $d$-dimensional Crouzeix constants are
+\begin{align}\label{eq:C_def}
+  C(\Omega, d) &= \sup \bigl\{ \psi_\Omega(A) : A \in M_d(\C),\ W(A) \subset \cl{\Omega} \bigr\}, \notag \\
+  \Ccb(\Omega, d) &= \sup \bigl\{ \psicb{}_{,\Omega}(A) : A \in M_d(\C),\ W(A) \subset \cl{\Omega} \bigr\}.
+\end{align}
+Taking the supremum over $d \ge 1$ yields the global constants $C(\Omega) = \sup_{d \ge 1} C(\Omega, d)$
+and $\Ccb(\Omega) = \sup_{d \ge 1} \Ccb(\Omega, d)$. By classical work of Crouzeix
+\cite{Crouzeix2004,Crouzeix2007}, Okubo and Ando \cite{OkuboAndo1975}, Badea, Crouzeix,
+and Delyon \cite{BadeaCrouzeixDelyon2006}, Crouzeix and Palencia \cite{CrouzeixPalencia2017},
+Ransford and Schwenninger \cite{RansfordSchwenninger2018}, Malman, Mashreghi, O'Loughlin,
+and Ransford \cite{Malman2025}, and the recent resolution of Crouzeix's conjecture by Lorist
+and Schwenninger \cite{LoristSchwenninger2026}, we have $1 \le C(\Omega, d) \le \Ccb(\Omega, d) \le 2$
+for every convex domain $\Omega$ and every $d \ge 1$. Moreover, $C(\Omega, 2) = \Ccb(\Omega, 2)$
+holds for every convex domain $\Omega$ \cite{Crouzeix2004,Crouzeix2016}.
+
+In his influential 2016 survey \cite{Crouzeix2016}, Crouzeix posed a series of structural
+open problems concerning the fine behavior of $C(\Omega, d)$ and $\Ccb(\Omega, d)$.
+In particular, Section~11 (Open Problem~11, p.~441) asks:
+\begin{quote}
+  \emph{Is $\Ccb(\Omega, d)$ attained by some matrix $A$ (with $W(A) \subset \cl{\Omega}$)?}
+\end{quote}
+In Section~5 (p.~432) of \cite{Crouzeix2016}, Crouzeix established the existence of an
+extremal matrix for $C(\Omega, d)$ when $\Omega$ is bounded with $C^2$ boundary, noting
+explicitly that the non-$C^2$ case (domains with corners) and unbounded convex domains
+remained open, and that the completely bounded constant $\Ccb(\Omega, d)$ raised
+additional difficulties. In \cite{Eriksson2026C1}, we proved attainment of both
+$C(\Omega, d)$ and $\Ccb(\Omega, d)$ for every bounded convex domain $\Omega$ with $C^1$
+boundary (alongside $C^1$ Hausdorff continuity and $2 \times 2$ corner discontinuity),
+leaving all cornered domains and all unbounded convex domains unresolved.
+
+\subsection{Why Corners and Unboundedness Create Genuine Obstructions}
+
+Two fundamentally distinct mechanisms can prevent a maximizing sequence $A_n \in M_d(\C)$
+with $W(A_n) \subset \Omega$ from converging to an interior-spectrum maximizer:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Escape to infinity} when $\Omega$ is unbounded: even after normalizing the
+  scale or center of mass, eigenvalues can separate along unbounded directions.
+  \item \emph{Concentration at a boundary corner} $\zeta \in \partial\Omega$ with interior
+  opening angle $2\alpha_\zeta \in (0, \pi)$: if $A_n \to \zeta I_d$, zooming in at scale
+  $\|A_n - \zeta I_d\|$ transforms $\Omega$ into its tangent sector $S_{\alpha_\zeta}$,
+  producing a nontrivial limiting value up to $C(S_{\alpha_\zeta}, d)$ (or
+  $\Ccb(S_{\alpha_\zeta}, d)$). Unlike smooth boundary points where the tangent cone is a
+  half-plane $\Hp$ with $C(\Hp, d) = \Ccb(\Hp, d) = 1$, a sharp corner has
+  $C(S_{\alpha_\zeta}, d) > 1$, so corner collapse cannot be ruled out by simple
+  normal-matrix bounds.
+\end{enumerate}
+
+\subsection{Statement of Main Results}
+
+We resolve the attainment problem on the two canonical unbounded convex domains and
+establish a complete geometric framework for bounded convex domains with corners.
+Throughout, for $\alpha \in (0, \pi/2)$ we denote the open symmetric sector of opening
+angle $2\alpha$ by
+\[
+  S_\alpha = \{ z \in \C \setminus \{0\} : |\arg z| < \alpha \},
+\]
+and the open horizontal strip of half-width $1$ by
+\[
+  S_0 = \{ z \in \C : |\ImPart z| < 1 \}.
+\]
+
+\begin{theorem}[All-Dimension Attainment on Sectors and the Strip]\label{thm:unbounded}
+Let $d \ge 2$ be any integer.
+\begin{enumerate}[label=(\alph*)]
+  \item For every $\alpha \in (0, \pi/2)$, both $C(S_\alpha, d)$ and $\Ccb(S_\alpha, d)$
+  are attained by matrices $A \in M_d(\C)$ satisfying $W(A) \subset \cl{S_\alpha}$ and
+  $\sigma(A) \subset S_\alpha$.
+  \item Both $C(S_0, d)$ and $\Ccb(S_0, d)$ are attained by matrices $A \in M_d(\C)$
+  satisfying $W(A) \subset \cl{S_0}$ and $\sigma(A) \subset S_0$.
+\end{enumerate}
+\end{theorem}
+
+Next, we prove strict domain-inclusion monotonicity for both functionals, requiring
+boundedness only of the inner domain (which is crucial when comparing a rescaled bounded
+domain to its unbounded tangent sector).
+
+\begin{theorem}[Strict Domain-Inclusion Monotonicity]\label{thm:strict_mono}
+Let $\Omega_1 \subsetneq \Omega_2 \subsetneq \C$ be nonempty convex open sets such that
+$\Omega_1$ is bounded (while $\Omega_2$ may be bounded or unbounded), and let
+$A \in M_d(\C)$ satisfy $\sigma(A) \subset \Omega_1$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $\psicb{}_{,\Omega_1}(A) > 1$, then strictly $\psicb{}_{,\Omega_2}(A) < \psicb{}_{,\Omega_1}(A)$.
+  \item If $\psi_{\Omega_1}(A) > 1$, then strictly $\psi_{\Omega_2}(A) < \psi_{\Omega_1}(A)$.
+\end{enumerate}
+\end{theorem}
+
+At every boundary point $\zeta \in \partial\Omega$ of a bounded convex open set $\Omega$,
+convexity guarantees well-defined left and right one-sided tangent rays meeting at a unique
+interior opening angle $2\alpha_\zeta \in (0, \pi]$ (with $2\alpha_\zeta = \pi$ at smooth
+points and $2\alpha_\zeta < \pi$ at corners).
+
+\begin{theorem}[Sharp Local Corner-Collapse Characterization and Attainment Criterion]\label{thm:corner_collapse}
+Let $\Omega \subsetneq \C$ be any bounded convex open domain, let $\zeta \in \partial\Omega$
+have interior opening angle $2\alpha_\zeta \in (0, \pi]$, and let $d \ge 2$. Then
+\begin{align*}
+  \sup \Bigl\{ \limsup_{n \to \infty} \psi_\Omega(A_n) : A_n \in M_d(\C),\ W(A_n) \subset \Omega,\ A_n \to \zeta I_d \Bigr\}
+    &= C(S_{\alpha_\zeta}, d), \\
+  \sup \Bigl\{ \limsup_{n \to \infty} \psicb{}_{,\Omega}(A_n) : A_n \in M_d(\C),\ W(A_n) \subset \Omega,\ A_n \to \zeta I_d \Bigr\}
+    &= \Ccb(S_{\alpha_\zeta}, d),
+\end{align*}
+with the convention $S_{\pi/2} = \Hp$ (where $C(\Hp, d) = \Ccb(\Hp, d) = 1$).
+Consequently, if $C(\Omega, d) > C(S_{\alpha_\zeta}, d)$ (resp.\ $\Ccb(\Omega, d) > \Ccb(S_{\alpha_\zeta}, d)$)
+at every corner $\zeta \in \partial\Omega$ with $2\alpha_\zeta < \pi$, then $C(\Omega, d)$
+(resp.\ $\Ccb(\Omega, d)$) is attained by a matrix $A_* \in M_d(\C)$ with
+$W(A_*) \subset \cl{\Omega}$ and $\sigma(A_*) \subset \Omega$.
+\end{theorem}
+
+Combining Theorems~\ref{thm:unbounded}, \ref{thm:strict_mono}, and \ref{thm:corner_collapse}
+immediately resolves attainment in all dimensions for the two classical geometric families
+of cornered convex domains: domains with locally straight-sided corners and circular
+convex lenses
+\[
+  L_\alpha = D(i \cot\alpha, \csc\alpha) \cap D(-i \cot\alpha, \csc\alpha), \qquad \alpha \in (0, \pi/2),
+\]
+studied by Beckermann and Crouzeix \cite{BeckermannCrouzeix2006}.
+
+\begin{theorem}[All-Dimension Attainment on Straight-Sided Corners and Circular Lenses]\label{thm:polygons_lenses}
+Let $d \ge 2$ be any integer.
+\begin{enumerate}[label=(\alph*)]
+  \item Let $\Omega \subsetneq \C$ be any bounded convex open domain whose boundary
+  coincides with the two tangent rays in a neighborhood of each corner $\zeta \in \partial\Omega$
+  (this includes all convex polygons, circular sectors, and ice-cream cones). Then both
+  $C(\Omega, d)$ and $\Ccb(\Omega, d)$ are attained by interior-spectrum matrices in $M_d(\C)$.
+  \item For every $\alpha \in (0, \pi/2)$, both $C(L_\alpha, d)$ and $\Ccb(L_\alpha, d)$
+  are attained by interior-spectrum matrices in $M_d(\C)$.
+\end{enumerate}
+\end{theorem}
+
+What about \emph{arbitrary} bounded convex domains with curved corners (requiring no
+straight sides, circular arcs, or boundary smoothness)? By proving a sharp subtracted
+double-layer completely bounded bound on $S_\alpha$ together with a self-contained universal
+lower bound $C(\Omega, 2) > 3/2$ for every bounded convex open domain $\Omega \subsetneq \C$
+(Proposition~\ref{prop:three_halves}), we obtain unconditional wide-corner attainment theorems
+free of any regularity or curvature hypotheses.
+
+\begin{theorem}[Completely Bounded Sector Bound and Unconditional Wide-Corner Attainment]\label{thm:wide_corner}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item For every $\alpha \in (0, \pi/2)$, setting $\beta(\alpha) = 1 - 2\alpha/\pi \in (0, 1)$,
+  the global completely bounded constant of $S_\alpha$ satisfies
+  \begin{equation}\label{eq:Kcb_formula}
+    C(S_\alpha) \le \Ccb(S_\alpha) \le \Kcb(\alpha)
+      := \frac{1 + \beta(\alpha) + \sqrt{1 + 6\beta(\alpha) + \beta(\alpha)^2}}{2}.
+  \end{equation}
+  In particular, $\Kcb(7\pi/20) = 3/2$ exactly (with $\beta = 3/10$ and
+  $1 + 6\beta + \beta^2 = 289/100 = (17/10)^2$), while
+  $\Kcb(\pi/4) = (3 + \sqrt{17})/4 \in [1.780776406404, 1.780776406405]$ and
+  $\Kcb(\pi/3) = (2 + \sqrt{7})/3 \in [1.548583770354, 1.548583770355]$.
+  \item Let $\Omega \subsetneq \C$ be any bounded convex open domain (with no boundary
+  regularity or curvature assumptions) whose minimum interior corner angle satisfies
+  $2\alpha_{\min} := \inf_{\zeta \in \partial\Omega} 2\alpha_\zeta \ge 7\pi/10 = 126^\circ$.
+  Then both $C(\Omega, d)$ and $\Ccb(\Omega, d)$ are attained by interior-spectrum matrices
+  for every $d \ge 2$.
+  \item In dimension $d = 2$, the equation $C(S_\alpha, 2) = 3/2$ has a unique root
+  $\alpha_* \in [0.53717, 0.53718]$ radians (so
+  $2\alpha_* \in [61.55514^\circ, 61.55629^\circ]$), separating
+  $C(S_{\pi/4}, 2) = \sqrt{2} < 3/2$ from $C(S_{\pi/6}, 2) > 3/2$.
+  Consequently, for every bounded convex open domain $\Omega \subsetneq \C$ with
+  $2\alpha_{\min} \ge 2\alpha_*$ (in particular, every bounded convex domain with right-angled
+  or obtuse corners), $C(\Omega, 2) = \Ccb(\Omega, 2)$ is attained by an interior-spectrum
+  matrix in $M_2(\C)$.
+\end{enumerate}
+\end{theorem}
+
+Finally, to understand whether sharp non-straight, non-lens curved corners below the
+thresholds of Theorem~\ref{thm:wide_corner} could ever obstruct attainment, we analyze the
+first-order Hadamard variation of the inscribed-disk $2 \times 2$ lower bound
+$2 d(z, \partial\Omega)/R_\Omega(z)$ under inward convex curvature perturbations of $S_\alpha$.
+
+\begin{theorem}[Hadamard Variational Dominance at Curved Corners]\label{thm:hadamard}
+Let $\alpha \in (0, \pi/2)$ and $\gamma \in (0, 1]$. Under a symmetric inward normal
+perturbation $\delta n(t) = \varepsilon t^{1+\gamma}$ ($t > 0$, $\varepsilon \to 0^+$) of
+the two rays of $\partial S_\alpha$, the first-order relative decrease in conformal radius
+at $z_0 = 1$ strictly dominates the first-order relative decrease in boundary distance:
+\begin{equation}\label{eq:hadamard_ratio}
+  \frac{-\delta \log R_{S_\alpha}(1)}{-\delta \log d(1, \partial S_\alpha)}
+    = \frac{\gamma \sin\alpha}{\sin(\alpha\gamma) \cos^{1+\gamma}\alpha}
+    > \frac{\tan\alpha}{\alpha} > 1.
+\end{equation}
+For $\gamma = 1$ (circular curvature) this ratio equals $\sec^2\alpha$, matching the exact
+lens $L_\alpha$; for $\alpha = \pi/4$, $\gamma = 1/2$ it equals
+$\sqrt{1 + \sqrt{2}} \in [1.553773974030, 1.553773974031]$.
+Moreover, at $\alpha = \pi/4$, for \emph{any} (not necessarily symmetric) nontrivial
+convex inward normal perturbations $\delta n_\pm(t) \ge 0$ with $\delta n_\pm(0) = 0$,
+centering the inscribed disk at $z_0(\varepsilon) = 1 - i \varepsilon c$ with
+$c = \frac{1}{\sqrt{2}}(\delta n_+(1/\sqrt{2}) - \delta n_-(1/\sqrt{2}))$ yields the
+universal tail-only lower bound
+\begin{equation}\label{eq:hadamard_tail}
+  \frac{-\delta \log R(z_0(\varepsilon))}{-\delta \log d(z_0(\varepsilon))}
+    \ge \frac{16}{5\pi} \in [1.018591635788, 1.018591635789] > 1.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Scope and Remaining Open Problem]
+Theorems~\ref{thm:unbounded} through \ref{thm:wide_corner} settle Crouzeix's Open
+Problem~11 for the sectors $S_\alpha$, the strip $S_0$, all convex polygons, circular
+sectors, ice-cream cones, circular lenses $L_\alpha$, all bounded convex domains with
+$2\alpha_{\min} \ge 126^\circ$ (all $d \ge 2$), and all bounded convex domains with
+$2\alpha_{\min} \ge 2\alpha_* \approx 61.556^\circ$ ($d = 2$). The remaining open regime
+consists of bounded convex domains possessing a sharp curved (neither straight-sided nor
+circular-lens) corner of opening angle $2\alpha_\zeta < 2\alpha_*$ (for $d = 2$) or
+$2\alpha_\zeta < 126^\circ$ (for $d \ge 3$). Theorem~\ref{thm:hadamard} provides strong
+first-order evidence that inward convex curvature always raises $C(\Omega, d)$ strictly
+above $C(S_{\alpha_\zeta}, d)$, so that attainment holds in full generality.
+\end{remark}
+
+\section{Preliminaries and Structural Lemmas}\label{sec:prelim}
+
+Let $\Omega \subsetneq \C$ be a nonempty convex open set. Then $\Omega$ is simply
+connected, so by the Riemann mapping theorem there exists a biholomorphism
+$a : \Omega \to \D$. We first clarify the definition of $f(A)$ when $W(A) \subset \cl{\Omega}$
+and $\sigma(A)$ may meet $\partial\Omega$.
+
+\begin{lemma}[Boundary Eigenvalues Are Reducing and Semisimple]\label{lem:boundary_reducing}
+Let $\Omega \subsetneq \C$ be a convex open set and let $A \in M_d(\C)$ satisfy
+$W(A) \subset \cl{\Omega}$. If $\zeta \in \sigma(A) \cap \partial\Omega$, then
+$\ker(A - \zeta I) = \ker(A^* - \bar{\zeta} I)$ reduces $A$, and the algebraic and
+geometric multiplicities of $\zeta$ coincide.
+\end{lemma}
+
+\begin{proof}
+Since $\Omega$ is convex and $\zeta \in \partial\Omega$, there exists a unit complex number
+$u \in \T$ such that $\RePart(u(z - \zeta)) \ge 0$ for all $z \in \cl{\Omega}$. Hence
+$B := u(A - \zeta I)$ satisfies $\RePart(B) = \frac{1}{2}(B + B^*) \ge 0$.
+If $v \in \ker(A - \zeta I)$, then $B v = 0$, so
+$\langle \RePart(B) v, v \rangle = \RePart \langle B v, v \rangle = 0$.
+Because $\RePart(B) \ge 0$, this forces $\RePart(B) v = 0$, hence $B^* v = (2\RePart(B) - B) v = 0$,
+so $v \in \ker(A^* - \bar{\zeta} I)$. Replacing $A$ by $A^*$ gives the reverse inclusion.
+Thus $V := \ker(A - \zeta I)$ is invariant under both $A$ and $A^*$, so $V$ reduces $A$.
+Finally, if $(A - \zeta I)^2 w = 0$, then $v := (A - \zeta I)w \in V = \ker(A^* - \bar{\zeta} I)$,
+so $\|v\|^2 = \langle (A - \zeta I)w, v \rangle = \langle w, (A^* - \bar{\zeta} I)v \rangle = 0$,
+giving $v = 0$. Hence $\zeta$ has no Jordan blocks of size $\ge 2$.
+\end{proof}
+
+By Lemma~\ref{lem:boundary_reducing}, every matrix $A \in M_d(\C)$ with $W(A) \subset \cl{\Omega}$
+is unitarily equivalent to a direct sum $D \oplus A_{\mathrm{int}}$, where $D$ is diagonal
+with $\sigma(D) \subset \partial\Omega$ and $\sigma(A_{\mathrm{int}}) \subset \Omega$.
+For any $F \in A_b(\Omega; M_m(\C))$ (the algebra of bounded holomorphic $M_m(\C)$-valued
+functions on $\Omega$ extending continuously to $\cl{\Omega}$ in $\C$), we have
+$F(A) = F(D) \oplus F(A_{\mathrm{int}})$, where $F(A_{\mathrm{int}})$ is defined by the
+Riesz-Dunford holomorphic functional calculus. Consequently,
+$\|F(A)\| = \max\bigl(\max_{\zeta \in \sigma(D)} \|F(\zeta)\|, \|F(A_{\mathrm{int}})\|\bigr)$.
+When $\sigma(A) \subset \Omega$, every $F \in H^\infty(\Omega; M_m(\C))$ defines $F(A)$ via
+the Riesz-Dunford integral, and writing $F = G \circ a$ ($G \in H^\infty(\D; M_m(\C))$) and
+approximating $G$ by $G_r(w) = G(r w)$ as $r \to 1^-$ shows that the supremum over
+$H^\infty(\Omega; M_m(\C))$ coincides with the supremum over $A_b(\Omega; M_m(\C))$ (and,
+for bounded $\Omega$, over matrix polynomials) and equals $\psicb{}_{,\D}(a(A))$ (and
+$\psi_\Omega(A) = \psi_\D(a(A))$). Moreover, fixing any $z_0 \in \Omega$ and setting
+$A_r = z_0 I + r(A - z_0 I)$ ($r \in (0, 1)$) gives $W(A_r) \subset \Omega$ and
+$\psi_\Omega(A_r) \to \psi_\Omega(A)$ when $\sigma(A) \subset \Omega$. Thus
+$C(\Omega, d)$ and $\Ccb(\Omega, d)$ coincide with the suprema over
+$\{A \in M_d(\C) : W(A) \subset \Omega\}$.
+
+\begin{lemma}[Uniform Interior-Spectrum and Carath\'eodory Kernel Continuity]\label{lem:continuity}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item On the open set $\{B \in M_d(\C) : \sigma(B) \subset \D\}$, both $\psi_\D$ and
+  $\psicb{}_{,\D}$ are continuous.
+  \item Let $\Omega_n, \Omega \subsetneq \C$ be nonempty convex open sets with conformal
+  maps $a_n : \Omega_n \to \D$ and $a : \Omega \to \D$ such that $\Omega_n \to \Omega$ in
+  the Carath\'eodory kernel sense (every compact $K \subset \Omega$ lies in $\Omega_n$ for
+  large $n$, and $a_n \to a$ locally uniformly on $\Omega$). If $A_n \to A$ in $M_d(\C)$
+  with $\sigma(A) \subset \Omega$, then
+  $\psi_{\Omega_n}(A_n) \to \psi_\Omega(A)$ and
+  $\psicb{}_{,\Omega_n}(A_n) \to \psicb{}_{,\Omega}(A)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Suppose $B_n \to B$ with $\sigma(B) \subset \D$, and set $r = \frac{1}{2}(1 + \rho(B)) \in (0, 1)$,
+where $\rho(B)$ is the spectral radius of $B$. For all sufficiently large $n$,
+$\sigma(B_n) \subset D(0, r)$. For any $m \ge 1$ and any $F \in H^\infty(\D; M_m(\C))$
+with $\|F\|_\D \le 1$, the Riesz-Dunford functional calculus gives
+\[
+  F(B_n) - F(B) = \frac{1}{2\pi i} \int_{|z| = r} F(z) \otimes \bigl((z I - B_n)^{-1} - (z I - B)^{-1}\bigr)\, dz.
+\]
+Because the operator norm on $M_m(\C) \otimes M_d(\C) \cong M_{md}(\C)$ is a cross-norm
+($\|X \otimes Y\| = \|X\| \|Y\|$), the Bochner integral bound yields
+\[
+  \|F(B_n) - F(B)\| \le \frac{1}{2\pi} \int_{|z| = r} \|F(z)\| \cdot \|(z I - B_n)^{-1} - (z I - B)^{-1}\|\, |dz|
+  \le \varepsilon_n,
+\]
+where $\varepsilon_n := r \sup_{|z| = r} \|(z I - B_n)^{-1} - (z I - B)^{-1}\| \to 0$
+independently of $m$ and $F$. Therefore
+$|\|F(B_n)\| - \|F(B)\|| \le \varepsilon_n$ uniformly over all $m \ge 1$ and $\|F\|_\D \le 1$.
+Taking suprema over $m = 1$ and over all $m \ge 1$ yields
+$|\psi_\D(B_n) - \psi_\D(B)| \le \varepsilon_n \to 0$ and
+$|\psicb{}_{,\D}(B_n) - \psicb{}_{,\D}(B)| \le \varepsilon_n \to 0$.
+
+(b) Choose a smooth positively oriented contour $\Gamma \subset \Omega$ surrounding
+$\sigma(A)$. For all large $n$, $\Gamma \subset \Omega_n$ and $\sigma(A_n)$ lies inside
+$\Gamma$. Since $a_n \to a$ uniformly on $\Gamma$ and $(z I - A_n)^{-1} \to (z I - A)^{-1}$
+uniformly on $\Gamma$, we obtain
+\[
+  a_n(A_n) = \frac{1}{2\pi i} \int_\Gamma a_n(z)(z I - A_n)^{-1}\, dz
+  \longrightarrow \frac{1}{2\pi i} \int_\Gamma a(z)(z I - A)^{-1}\, dz = a(A),
+\]
+with $\sigma(a(A)) = a(\sigma(A)) \subset \D$. Conformal invariance
+($\psi_{\Omega_n}(A_n) = \psi_\D(a_n(A_n))$, $\psicb{}_{,\Omega_n}(A_n) = \psicb{}_{,\D}(a_n(A_n))$)
+and part~(a) complete the proof.
+\end{proof}
+
+\begin{lemma}[Schur-Sylvester Block Decoupling]\label{lem:sylvester}
+Let $\Omega \subsetneq \C$ be a convex open set and suppose $A \in M_d(\C)$ is unitarily
+equivalent to a block upper-triangular matrix
+\[
+  \widetilde{A} = \begin{pmatrix} T & C \\ 0 & S \end{pmatrix},
+  \qquad T \in M_k(\C),\ S \in M_{d-k}(\C),\ 1 \le k \le d - 1,
+\]
+with $W(A) \subset \Omega$. If $M \in M_{k, d-k}(\C)$ solves the Sylvester equation
+$M S - T M = C$, then
+\[
+  \psi_\Omega(A) \le (1 + \|M\|)^2 \max\bigl(\psi_\Omega(T), \psi_\Omega(S)\bigr),
+  \qquad
+  \psicb{}_{,\Omega}(A) \le (1 + \|M\|)^2 \max\bigl(\psicb{}_{,\Omega}(T), \psicb{}_{,\Omega}(S)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $V = \begin{pmatrix} I_k & M \\ 0 & I_{d-k} \end{pmatrix}$. Then
+$V^{-1} = \begin{pmatrix} I_k & -M \\ 0 & I_{d-k} \end{pmatrix}$,
+$\|V\| \le 1 + \|M\|$, $\|V^{-1}\| \le 1 + \|M\|$, and direct block multiplication gives
+\[
+  V^{-1} \widetilde{A} V
+  = \begin{pmatrix} T & T M + C - M S \\ 0 & S \end{pmatrix}
+  = \begin{pmatrix} T & 0 \\ 0 & S \end{pmatrix}.
+\]
+Hence for every $m \ge 1$ and every $F \in H^\infty(\Omega; M_m(\C))$ with $\|F\|_\Omega \le 1$,
+\begin{align*}
+  \|F(A)\| = \|F(\widetilde{A})\|
+  &= \bigl\| (I_m \otimes V) \bigl(F(T) \oplus F(S)\bigr) (I_m \otimes V^{-1}) \bigr\| \\
+  &\le \|V\| \|V^{-1}\| \max\bigl(\|F(T)\|, \|F(S)\|\bigr)
+  \le (1 + \|M\|)^2 \max\bigl(\|F(T)\|, \|F(S)\|\bigr).
+\end{align*}
+Taking suprema over $m = 1$ and over all $m \ge 1$ proves both bounds.
+\end{proof}
+
+We also record the standard Riesz-projection block-Schur consequence of
+Lemma~\ref{lem:boundary_reducing} and Lemma~\ref{lem:sylvester}, which will be used
+repeatedly.
+
+\begin{lemma}[Decoupling at a Multi-Eigenvalue Boundary Limit]\label{lem:multi_eig}
+Let $\Omega_n, \Omega \subsetneq \C$ be convex open sets and suppose $B_n \to B$ in
+$M_d(\C)$ with $W(B_n) \subset \Omega_n$ and $W(B) \subset \cl{\Omega}$. Assume that
+$\sigma(B)$ contains at least two distinct eigenvalues, at least one of which lies on
+$\partial\Omega$. Then for all large $n$ there exist integers $1 \le k \le d - 1$, matrices
+$T_n \in M_k(\C)$, $S_n \in M_{d-k}(\C)$ with $W(T_n), W(S_n) \subset \Omega_n$, and
+$M_n \in M_{k, d-k}(\C)$ with $\|M_n\| \to 0$, such that $B_n$ is unitarily equivalent to
+$\begin{pmatrix} T_n & C_n \\ 0 & S_n \end{pmatrix}$ with $M_n S_n - T_n M_n = C_n$.
+In particular,
+\[
+  \limsup_{n \to \infty} \psi_{\Omega_n}(B_n)
+    \le \limsup_{n \to \infty} \max\bigl(\psi_{\Omega_n}(T_n), \psi_{\Omega_n}(S_n)\bigr),
+\]
+and the same inequality holds for $\psicb{}_{,\Omega_n}$.
+\end{lemma}
+
+\begin{proof}
+Pick $\zeta \in \sigma(B) \cap \partial\Omega$, and let $k \in \{1, \dots, d - 1\}$ be its
+multiplicity in $\sigma(B)$. By Lemma~\ref{lem:boundary_reducing}, the generalized
+eigenspace of $B$ for $\zeta$ equals $\ker(B - \zeta I)$ and reduces $B$.
+Choose a small circle $\gamma$ around $\zeta$ separating $\zeta$ from
+$\sigma(B) \setminus \{\zeta\}$. For large $n$, the Riesz spectral projections
+$P_n = \frac{1}{2\pi i} \int_\gamma (z I - B_n)^{-1}\, dz$ satisfy $\operatorname{rank}(P_n) = k$
+and converge to the orthogonal projection $P$ onto $\ker(B - \zeta I)$.
+Applying Gram-Schmidt to the images under $P_n$ of an orthonormal basis of $\ran(P)$ (and
+similarly for $I - P_n$) yields unitary matrices $U_n \to U$ such that
+\[
+  U_n^* B_n U_n = \begin{pmatrix} T_n & C_n \\ 0 & S_n \end{pmatrix}
+  \longrightarrow U^* B U = \begin{pmatrix} \zeta I_k & 0 \\ 0 & S \end{pmatrix},
+\]
+where the off-diagonal limit vanishes because $\ran(P)$ reduces $B$.
+Thus $C_n \to 0$, $\sigma(T_n) \to \{\zeta\}$, and $\sigma(S_n) \to \sigma(S) = \sigma(B) \setminus \{\zeta\}$,
+which is disjoint from $\{\zeta\}$. Since the linear Sylvester operator
+$X \mapsto X S - \zeta X = X(S - \zeta I)$ is invertible on $M_{k, d-k}(\C)$, the
+perturbed operators $X \mapsto X S_n - T_n X$ have uniformly bounded inverses for large $n$.
+Hence the unique solution $M_n$ of $M_n S_n - T_n M_n = C_n$ satisfies
+$\|M_n\| \le K \|C_n\| \to 0$. Since $W(T_n), W(S_n) \subset W(B_n) \subset \Omega_n$,
+Lemma~\ref{lem:sylvester} gives the final inequality.
+\end{proof}
+
+\section{Attainment on Unbounded Model Domains: Proof of Theorem~\ref{thm:unbounded}}\label{sec:unbounded}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+We give the proof for $\Ccb$; the argument for $C$ is identical word for word upon
+replacing $\psicb$ and $\Ccb$ by $\psi$ and $C$.
+
+\medskip
+\noindent\textbf{Part (a): Infinite sectors $S_\alpha$ ($\alpha \in (0, \pi/2)$).}
+First observe that $C(S_\alpha, 2) > 1$: the $2 \times 2$ matrix
+$A_0 = \begin{pmatrix} 1 & 2\sin\alpha \\ 0 & 1 \end{pmatrix}$ satisfies
+$W(A_0) = \cl{D(1, \sin\alpha)} \subset \cl{S_\alpha}$, and the conformal map
+$a_\alpha(z) = (z^p - 1)/(z^p + 1)$ ($p = \pi/(2\alpha)$) satisfies $a_\alpha(1) = 0$ and
+$a_\alpha'(1) = p/2 = \pi/(4\alpha)$, whence
+\begin{equation}\label{eq:sector_lower}
+  \Ccb(S_\alpha, d) \ge C(S_\alpha, d) \ge C(S_\alpha, 2)
+  \ge \|a_\alpha(A_0)\| = 2\sin\alpha \cdot \frac{\pi}{4\alpha} = \frac{\pi \sin\alpha}{2\alpha} > 1,
+\end{equation}
+because $\alpha \mapsto (\sin\alpha)/\alpha$ decreases strictly from $1$ to $2/\pi$ on $(0, \pi/2)$.
+
+Fix $d \ge 2$ and let $d_0 \in \{2, \dots, d\}$ be the smallest integer such that
+$\Ccb(S_\alpha, d_0) = \Ccb(S_\alpha, d)$. Since $\Ccb(S_\alpha, 1) = 1 < \Ccb(S_\alpha, 2)$,
+minimality ensures the strict gap
+\begin{equation}\label{eq:strict_dim_gap}
+  \Ccb(S_\alpha, d_0 - 1) < \Ccb(S_\alpha, d_0).
+\end{equation}
+If we find $A_* \in M_{d_0}(\C)$ with $W(A_*) \subset \cl{S_\alpha}$, $\sigma(A_*) \subset S_\alpha$,
+and $\psicb{}_{,S_\alpha}(A_*) = \Ccb(S_\alpha, d_0)$, then padding with
+$A_* \oplus I_{d - d_0} \in M_d(\C)$ yields an interior-spectrum maximizer in $M_d(\C)$.
+Thus we may assume $d = d_0$ and \eqref{eq:strict_dim_gap} holds.
+
+Choose a maximizing sequence $A_n \in M_d(\C)$ with $W(A_n) \subset S_\alpha$ and
+$\psicb{}_{,S_\alpha}(A_n) \to \Ccb(S_\alpha, d)$. Since $0 \notin S_\alpha$, we have
+$A_n \neq 0$. By scale invariance of $S_\alpha$, setting $\widetilde{A}_n = A_n / \|A_n\|$
+preserves $W(\widetilde{A}_n) \subset S_\alpha$ and $\psicb{}_{,S_\alpha}(\widetilde{A}_n) = \psicb{}_{,S_\alpha}(A_n)$
+while enforcing $\|\widetilde{A}_n\| = 1$. Passing to a subsequence, $\widetilde{A}_n \to A$
+in $M_d(\C)$ with $\|A\| = 1$ and $W(A) \subset \cl{S_\alpha}$. We examine three exhaustive cases:
+\begin{itemize}
+  \item \emph{Case 1: $\sigma(A) \subset S_\alpha$.}
+  By Lemma~\ref{lem:continuity}(a),
+  $\psicb{}_{,S_\alpha}(A) = \lim_{n \to \infty} \psicb{}_{,S_\alpha}(\widetilde{A}_n) = \Ccb(S_\alpha, d)$,
+  and $A$ is the desired interior-spectrum maximizer.
+
+  \item \emph{Case 2: $\sigma(A) \cap \partial S_\alpha \neq \emptyset$ and $\sigma(A)$ has
+  at least two distinct eigenvalues.}
+  Applying Lemma~\ref{lem:multi_eig} with $\Omega_n = \Omega = S_\alpha$ yields
+  $\Ccb(S_\alpha, d) = \lim \psicb{}_{,S_\alpha}(\widetilde{A}_n) \le \Ccb(S_\alpha, d - 1)$,
+  contradicting \eqref{eq:strict_dim_gap}.
+
+  \item \emph{Case 3: $\sigma(A) = \{\zeta\} \subset \partial S_\alpha$.}
+  By Lemma~\ref{lem:boundary_reducing}, $A = \zeta I_d$. Since $\|A\| = 1$, we must have
+  $\zeta \neq 0$, so $\zeta = e^{\pm i \alpha}$ lies on an open boundary ray $R_\pm$ of
+  $S_\alpha$. Without loss of generality assume $\zeta = e^{i\alpha} \in R_+$.
+  Let $w_n = \frac{1}{d} \tr(\widetilde{A}_n) \in W(\widetilde{A}_n) \subset S_\alpha$.
+  Since $w_n \to e^{i\alpha}$, for all large $n$ the orthogonal projection $\zeta_n$ of
+  $w_n$ onto the ray $R_+$ lies strictly in $R_+ \setminus \{0\}$ and satisfies
+  $\zeta_n \to e^{i\alpha}$. Put $\varepsilon_n := \|\widetilde{A}_n - \zeta_n I_d\| > 0$
+  (note $\varepsilon_n \to 0$) and let $u = -i e^{-i\alpha}$ be the unit rotation mapping
+  the inward unit normal of $S_\alpha$ along $R_+$ to $+1$. Define
+  \[
+    B_n := \frac{u}{\varepsilon_n} (\widetilde{A}_n - \zeta_n I_d),
+    \qquad
+    \Omega_n := \frac{u}{\varepsilon_n} (S_\alpha - \zeta_n).
+  \]
+  By affine invariance, $W(B_n) \subset \Omega_n \subset \Hp = \{\RePart z > 0\}$,
+  $\psicb{}_{,\Omega_n}(B_n) = \psicb{}_{,S_\alpha}(\widetilde{A}_n)$, $\|B_n\| = 1$,
+  and since $w_n - \zeta_n$ is a positive real multiple of the inward normal $\bar{u}$,
+  \begin{equation}\label{eq:im_tr_zero}
+    \ImPart \tr(B_n) = 0 \qquad \text{for all large } n.
+  \end{equation}
+  Moreover, $\Omega_n$ is an open sector of opening $2\alpha$ with one boundary ray along
+  $\{i y : y \le |\zeta_n|/\varepsilon_n\}$ and vertex at $-i |\zeta_n|/\varepsilon_n \to -i\infty$,
+  so $\Omega_n \to \Hp$ in the Carath\'eodory kernel sense. Passing to a subsequence
+  $B_n \to B$ with $\|B\| = 1$, $W(B) \subset \cl{\Hp}$, and $\ImPart \tr(B) = 0$:
+  \begin{itemize}
+    \item If $\sigma(B) \subset \Hp$, then Lemma~\ref{lem:continuity}(b) gives
+    $\Ccb(S_\alpha, d) = \lim \psicb{}_{,\Omega_n}(B_n) = \psicb{}_{,\Hp}(B) = 1$,
+    contradicting \eqref{eq:sector_lower}.
+    \item If $\sigma(B) \cap i\R \neq \emptyset$ and $\sigma(B)$ has $\ge 2$ distinct
+    eigenvalues, Lemma~\ref{lem:multi_eig} gives
+    $\Ccb(S_\alpha, d) = \lim \psicb{}_{,\Omega_n}(B_n) \le \limsup \Ccb(\Omega_n, d - 1) = \Ccb(S_\alpha, d - 1)$,
+    contradicting \eqref{eq:strict_dim_gap}.
+    \item If $\sigma(B) = \{i y_0\} \subset i\R$, then Lemma~\ref{lem:boundary_reducing}
+    forces $B = i y_0 I_d$, whence $0 = \ImPart \tr(B) = d y_0$ gives $y_0 = 0$,
+    contradicting $\|B\| = 1$.
+  \end{itemize}
+\end{itemize}
+All boundary-spectrum cases are eliminated, proving part~(a).
+
+\medskip
+\noindent\textbf{Part (b): Infinite strip $S_0 = \{|\ImPart z| < 1\}$.}
+First note that for $A_0 = \begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$ we have
+$W(A_0) = \cl{\D} \subset \cl{S_0}$, and the conformal map $a_0(z) = \tanh(\frac{\pi}{4} z)$
+maps $S_0 \to \D$ with $a_0(0) = 0$ and $a_0'(0) = \pi/4$, so
+\[
+  \Ccb(S_0, d) \ge C(S_0, d) \ge C(S_0, 2) \ge \|a_0(A_0)\| = \frac{\pi}{2} > 1.
+\]
+As in part~(a), passing to the minimal dimension $d_0 \in \{2, \dots, d\}$ attaining
+$\Ccb(S_0, d)$ and padding by $0_{d - d_0}$, we may assume $\Ccb(S_0, d - 1) < \Ccb(S_0, d)$.
+Let $A_n \in M_d(\C)$ be a maximizing sequence with $W(A_n) \subset S_0$ and
+$\psicb{}_{,S_0}(A_n) \to \Ccb(S_0, d)$. By horizontal translation invariance of $S_0$, we
+normalize $\RePart \tr(A_n) = 0$ for every $n$.
+
+\emph{Uniform Schur off-diagonal bound.}
+For any $A \in M_d(\C)$ with $W(A) \subset S_0$, its imaginary part
+$K = \frac{1}{2i}(A - A^*)$ satisfies $\|K\| \le 1$, hence $\|2 K\|_F^2 \le 4 d$.
+Let $U^* A U = D + U_0$ be an upper-triangular Schur form of $A$ with diagonal
+$D = \diag(\lambda_1, \dots, \lambda_d)$ and strictly upper-triangular part $U_0$.
+Then $2 U^* K U = 2 \ImPart(D) + \frac{1}{i}(U_0 - U_0^*)$, where the diagonal, strictly
+upper-triangular, and strictly lower-triangular blocks are mutually orthogonal in the
+Frobenius inner product. Therefore
+\begin{equation}\label{eq:strip_schur}
+  2 \|U_0\|_F^2 = \|U_0\|_F^2 + \|U_0^*\|_F^2 \le \|2 U^* K U\|_F^2 \le 4 d
+  \implies \|U_0\| \le \|U_0\|_F \le \sqrt{2 d}.
+\end{equation}
+
+We now show that $\{\|A_n\|\}$ must remain bounded. Suppose for contradiction that along a
+subsequence $\|A_n\| \to \infty$. Order the eigenvalues $\lambda_{n, 1}, \dots, \lambda_{n, d}$
+of $A_n$ by nondecreasing real part:
+$\RePart \lambda_{n, 1} \le \dots \le \RePart \lambda_{n, d}$.
+Since $|\ImPart \lambda_{n, j}| < 1$, $\sum_{j=1}^d \RePart \lambda_{n, j} = \RePart \tr(A_n) = 0$,
+and $\|A_n\| \le \max_j |\lambda_{n, j}| + \|U_{n, 0}\| \le \max_j |\RePart \lambda_{n, j}| + 1 + \sqrt{2 d}$,
+the blow-up $\|A_n\| \to \infty$ forces
+$\RePart \lambda_{n, d} - \RePart \lambda_{n, 1} \to +\infty$.
+Hence there exists a fixed index $k \in \{1, \dots, d - 1\}$ (after passing to a further
+subsequence) such that the horizontal spectral gap
+\[
+  \Delta_n := \RePart \lambda_{n, k+1} - \RePart \lambda_{n, k} \longrightarrow +\infty.
+\]
+Choose an upper-triangular Schur form of $A_n$ whose diagonal is ordered as
+$\lambda_{n, 1}, \dots, \lambda_{n, d}$, and partition it as
+\[
+  U_n^* A_n U_n = \begin{pmatrix} T_n & C_n \\ 0 & S_n \end{pmatrix},
+  \qquad T_n \in M_k(\C),\ S_n \in M_{d-k}(\C).
+\]
+By \eqref{eq:strip_schur}, the strictly upper-triangular parts $U_{T_n}, U_{S_n}$ of $T_n, S_n$
+and the off-diagonal coupling block $C_n$ all satisfy
+$\|U_{T_n}\|, \|U_{S_n}\|, \|C_n\| \le \sqrt{2 d}$.
+Set $c_n := \frac{1}{2}(\RePart \lambda_{n, k} + \RePart \lambda_{n, k+1})$.
+Then for every unit vector $v \in \C^k$,
+\[
+  \RePart \langle (T_n - c_n I_k) v, v \rangle
+  \le (\RePart \lambda_{n, k} - c_n) + \|U_{T_n}\|
+  = -\frac{\Delta_n}{2} + \sqrt{2 d},
+\]
+and similarly for every unit vector $w \in \C^{d-k}$,
+\[
+  \RePart \langle -(S_n - c_n I_{d-k}) w, w \rangle
+  \le (c_n - \RePart \lambda_{n, k+1}) + \|U_{S_n}\|
+  = -\frac{\Delta_n}{2} + \sqrt{2 d}.
+\]
+For all large $n$ with $\Delta_n > 2\sqrt{2 d}$, the Lumer-Phillips / numerical-range
+semigroup bound gives
+$\|e^{t(T_n - c_n I_k)}\| \le e^{-t(\Delta_n/2 - \sqrt{2 d})}$ and
+$\|e^{-t(S_n - c_n I_{d-k})}\| \le e^{-t(\Delta_n/2 - \sqrt{2 d})}$ for all $t \ge 0$.
+Therefore the convergent Bochner integral
+\[
+  M_n := \int_0^\infty e^{t(T_n - c_n I_k)} C_n e^{-t(S_n - c_n I_{d-k})}\, dt
+\]
+solves $M_n S_n - T_n M_n = C_n$ (by integrating $\frac{d}{dt}[e^{t(T_n - c_n I)} C_n e^{-t(S_n - c_n I)}]$)
+and obeys
+\[
+  \|M_n\| \le \|C_n\| \int_0^\infty e^{-t(\Delta_n - 2\sqrt{2 d})}\, dt
+  \le \frac{\sqrt{2 d}}{\Delta_n - 2\sqrt{2 d}} \longrightarrow 0.
+\]
+Since $W(T_n), W(S_n) \subset W(A_n) \subset S_0$, Lemma~\ref{lem:sylvester} implies
+$\Ccb(S_0, d) = \lim \psicb{}_{,S_0}(A_n) \le \Ccb(S_0, d - 1)$, a contradiction.
+
+Thus $\{\|A_n\|\}$ is bounded, and along a subsequence $A_n \to A$ with $W(A) \subset \cl{S_0}$.
+If $\sigma(A) \subset S_0$, Lemma~\ref{lem:continuity}(a) shows $A$ attains $\Ccb(S_0, d)$.
+If $\sigma(A) \cap \partial S_0 \neq \emptyset$ with $\ge 2$ distinct eigenvalues,
+Lemma~\ref{lem:multi_eig} again contradicts $\Ccb(S_0, d - 1) < \Ccb(S_0, d)$.
+Finally, if $\sigma(A) = \{\zeta\} \subset \partial S_0$, then $A = \zeta I_d$ by
+Lemma~\ref{lem:boundary_reducing}; since $\partial S_0 = \{\ImPart z = \pm 1\}$ consists
+of two smooth straight lines, centering at the orthogonal projection $\zeta_n$ of
+$\frac{1}{d}\tr(A_n)$ onto the line containing $\zeta$ and repeating Case~3 of part~(a)
+yields a limit in $\Hp$ with $\ImPart \tr(B) = 0$, contradicting $\Ccb(S_0, d) \ge \pi/2 > 1$.
+\end{proof}
+
+\section{Strict Domain Monotonicity and a Universal \texorpdfstring{$2 \times 2$}{2x2} Lower Bound}\label{sec:strict_mono}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict_mono}]
+Let $a_1 : \Omega_1 \to \D$ and $a_2 : \Omega_2 \to \D$ be biholomorphisms, and set
+$B = a_1(A)$ and $\phi = a_2 \circ a_1^{-1} : \D \to \D$. Then $\sigma(B) \subset \D$,
+$\phi(B) = a_2(A)$, and $\|\phi\|_\D \le 1$.
+
+We first exhibit a nonempty compact arc $J \subset \T$ on which $\phi$ extends continuously
+with $|\phi| \le r_0 < 1$. Because $\Omega_1$ is a bounded convex open set, $\partial\Omega_1$
+is a Jordan curve, so by Carath\'eodory's theorem \cite{Pommerenke1992} $a_1^{-1}$ extends
+to a homeomorphism $\cl{\D} \to \cl{\Omega_1}$. Since $\Omega_1 \subsetneq \Omega_2$ are
+nonempty convex open sets, pick $z_1 \in \Omega_1$ and $z_2 \in \Omega_2 \setminus \Omega_1$;
+the line segment $[z_1, z_2]$ lies in $\Omega_2$ and must meet $\partial\Omega_1$ at a point
+$w_0 \in \partial\Omega_1 \cap \Omega_2$. Because $\Omega_2$ is open and
+$a_1^{-1} : \cl{\D} \to \cl{\Omega_1}$ is a homeomorphism, $(a_1^{-1})^{-1}(\partial\Omega_1 \cap \Omega_2)$
+is a nonempty open subset of $\T$, hence contains a nonempty compact arc $J \subset \T$ with
+$a_1^{-1}(J) \subset \Omega_2$. Since $a_2 : \Omega_2 \to \D$ is continuous, $\phi$ extends
+continuously to $\D \cup J$ and maps $J$ into a compact subset of $\D$, so
+\begin{equation}\label{eq:arc_strict}
+  r_0 := \max_{\zeta \in J} |\phi(\zeta)| < 1.
+\end{equation}
+
+\medskip
+\noindent\textbf{Part (a): Completely bounded functional $\psicb$.}
+By Paulsen's similarity theorem \cite{Paulsen1984,Paulsen2002},
+$\psicb{}_{,\Omega_1}(A) = \psicb{}_{,\D}(B) = \inf \{ \|S\| \|S^{-1}\| : S \in GL_d(\C),\ \|S^{-1} B S\| \le 1 \}$.
+Since $\sigma(B) \subset \D$, the feasible set is nonempty, and by normalizing
+$\|S^{-1}\| = 1$ (so $\|S\| = \|S\| \|S^{-1}\| \le 2\psicb{}_{,\D}(B)$) a compactness
+argument in $M_d(\C)$ yields an optimal similarity $S \in GL_d(\C)$ attaining
+$\|S\| \|S^{-1}\| = \psicb{}_{,\Omega_1}(A) > 1$ with $C := S^{-1} B S$ a contraction
+($\|C\| \le 1$) satisfying $\sigma(C) = \sigma(B) \subset \D$.
+
+Because $\sigma(C) \subset \D$, $C$ is a completely non-unitary contraction. Let $U$ be
+the minimal unitary dilation of $C$ on a Hilbert space $\mathcal{H} \supset \C^d$
+\cite{SzNagyFoias2010}. For every unit vector $v \in \C^d$, the spectral measure $\mu_v$ of
+$U$ at $v$ is absolutely continuous with respect to normalized arc length $d\theta/(2\pi)$
+on $\T$, with Poisson density
+\[
+  w_v(\theta) = \RePart \bigl\langle (I + e^{-i\theta} C)(I - e^{-i\theta} C)^{-1} v, v \bigr\rangle \ge 0,
+  \qquad \int_0^{2\pi} w_v(\theta)\, \frac{d\theta}{2\pi} = \|v\|^2 = 1.
+\]
+Since $\sigma(C) \subset \D$, the function $\theta \mapsto w_v(\theta)$ is real-analytic on
+$\T$ and not identically zero, so it has only finitely many zeros on $\T$. Hence
+$\int_J w_v(\theta)\, \frac{d\theta}{2\pi} > 0$. By the Sz.-Nagy-Foias $H^\infty$ functional
+calculus, $\phi(C) = P_{\C^d} \phi(U)|_{\C^d}$, and since $|\phi(e^{i\theta})| \le 1$ a.e.\
+on $\T$ and $|\phi(e^{i\theta})| \le r_0 < 1$ on $J$, we obtain
+\[
+  \|\phi(C) v\|^2 \le \|\phi(U) v\|^2 = \int_0^{2\pi} |\phi(e^{i\theta})|^2 w_v(\theta)\, \frac{d\theta}{2\pi}
+  \le 1 - (1 - r_0^2) \int_J w_v(\theta)\, \frac{d\theta}{2\pi} < 1.
+\]
+By compactness of the unit sphere of $\C^d$,
+\[
+  \eta := \|\phi(C)\| = \|S^{-1} a_2(A) S\| < 1.
+\]
+Now set $P := (S S^*)^{-1} > 0$, rescaled so that its smallest eigenvalue is $1$; its
+largest eigenvalue is then $t := \cond(P) = \|S\|^2 \|S^{-1}\|^2 = \psicb{}_{,\Omega_1}(A)^2 > 1$,
+so $I \le P \le t I$. Moreover, $\|S^{-1} a_2(A) S\| = \eta < 1$ is equivalent to
+\[
+  P - a_2(A)^* P a_2(A) \ge (1 - \eta^2) P \ge (1 - \eta^2) I > 0.
+\]
+For $\delta \in (0, 1)$, define the perturbed positive-definite matrix
+\[
+  P_\delta := (1 - \delta) P + \delta \frac{1 + t}{2} I.
+\]
+Since $P - a_2(A)^* P a_2(A) > 0$, for sufficiently small $\delta \in (0, 1)$ we still have
+$P_\delta - a_2(A)^* P_\delta a_2(A) > 0$, meaning that $S_\delta := P_\delta^{-1/2}$
+satisfies $\|S_\delta^{-1} a_2(A) S_\delta\| < 1$. On the other hand, the spectrum of
+$P_\delta$ lies in $\bigl[1 + \frac{\delta}{2}(t - 1),\ t - \frac{\delta}{2}(t - 1)\bigr]$,
+so its condition number satisfies the strict algebraic drop
+\[
+  \cond(P_\delta) \le \frac{2 t - \delta(t - 1)}{2 + \delta(t - 1)}
+  = t - \frac{\delta (t - 1)(t + 1)}{2 + \delta(t - 1)} < t = \psicb{}_{,\Omega_1}(A)^2.
+\]
+Hence $\psicb{}_{,\Omega_2}(A) \le \|S_\delta\| \|S_\delta^{-1}\| = \cond(P_\delta)^{1/2} < \psicb{}_{,\Omega_1}(A)$.
+
+\medskip
+\noindent\textbf{Part (b): Scalar functional $\psi$.}
+If $\psi_{\Omega_2}(A) = 1$, then $\psi_{\Omega_2}(A) = 1 < \psi_{\Omega_1}(A)$ holds
+trivially. Assume for contradiction that $\psi_{\Omega_2}(A) = \psi_{\Omega_1}(A) > 1$.
+By Montel's theorem there exists $f_0 \in H^\infty(\D)$ with $\|f_0\|_\D \le 1$ attaining
+$\|f_0(a_2(A))\| = \psi_{\Omega_2}(A) > 1$. Because $\|f_0(a_2(A))\| > 1$, $f_0$ is
+non-constant, so by the maximum modulus principle $|f_0(w)| < 1$ for every $w \in \D$.
+Set $g_0 := f_0 \circ \phi \in H^\infty(\D)$; then $\|g_0\|_\D \le 1$,
+$g_0(B) = f_0(a_2(A))$, and by \eqref{eq:arc_strict} the compact set $\phi(J) \subset \D$
+satisfies
+\[
+  r_1 := \max_{\zeta \in J} |g_0(\zeta)| = \max_{w \in \phi(J)} |f_0(w)| < 1.
+\]
+Let $\beta(z) = \prod_{j=1}^m \frac{z - \lambda_j}{1 - \bar{\lambda}_j z}$ be the finite
+Blaschke product whose zeros (counting multiplicity) are the roots of the minimal
+polynomial $m_B$ of $B$ (all lying in $\D$). Choose a polynomial $p \in \C[z] \subset A(\D)$
+interpolating $g_0$ on the roots of $m_B$ with multiplicity, so that $p(B) = g_0(B)$ and
+$g_0 - p = \beta q_0$ for some $q_0 \in H^\infty(\D)$.
+
+Consider the distance $\rho := \inf_{q \in A(\D)} \|p + \beta q\|_{C(\T)}$ in the Banach
+space $C(\T)$ of continuous functions on $\T$. We must have $\rho \ge 1$: otherwise there
+would exist $q \in A(\D)$ with $\|p + \beta q\|_\D < 1$, and then
+$h := (p + \beta q)/\|p + \beta q\|_\D \in A(\D)$ would satisfy $\|h\|_\D = 1$ and
+$\|h(B)\| = \|g_0(B)\|/\|p + \beta q\|_\D > \|g_0(B)\| = \psi_\D(B)$, a contradiction.
+
+By the Hahn-Banach theorem on $C(\T)$ and the Riesz representation theorem, there exists a
+complex Borel measure $\mu$ on $\T$ with total variation $\|\mu\|_{\mathrm{TV}} = 1$,
+$\mu \perp \beta A(\D)$, and $\int_\T p\, d\mu = \rho \ge 1$.
+Since the measure $\beta\, d\mu$ annihilates $A(\D)$, the F.\ and M.\ Riesz theorem
+\cite{Garnett2007} implies that $\beta\, d\mu = h(e^{i\theta})\, \frac{d\theta}{2\pi}$
+for a nonzero function $h \in H_0^1(\T)$ with $\|h\|_{L^1(\T)} = \|\mu\|_{\mathrm{TV}} = 1$.
+For every $r \in (0, 1)$, $\int_0^{2\pi} q_0(r e^{i\theta}) h(r e^{i\theta})\, \frac{d\theta}{2\pi} = q_0(0) h(0) = 0$;
+letting $r \to 1^-$ (using $q_0(r e^{i\theta}) \to q_0(e^{i\theta})$ a.e.\ boundedly and
+$h(r e^{i\theta}) \to h(e^{i\theta})$ in $L^1(\T)$) gives
+$\int_0^{2\pi} q_0(e^{i\theta}) h(e^{i\theta})\, \frac{d\theta}{2\pi} = 0$.
+Since $g_0 = p + \beta q_0$ and $|\beta(e^{i\theta})| = 1$ on $\T$, we obtain
+\[
+  1 \le \int_\T p\, d\mu
+  = \int_0^{2\pi} p(e^{i\theta}) \bar{\beta}(e^{i\theta}) h(e^{i\theta})\, \frac{d\theta}{2\pi}
+  = \int_0^{2\pi} g_0(e^{i\theta}) \bar{\beta}(e^{i\theta}) h(e^{i\theta})\, \frac{d\theta}{2\pi}
+  \le \int_0^{2\pi} |g_0(e^{i\theta})|\, |h(e^{i\theta})|\, \frac{d\theta}{2\pi}.
+\]
+Because $h \in H_0^1(\T)$ is nonzero, the Luzin-Privalov uniqueness theorem guarantees
+$h(e^{i\theta}) \neq 0$ a.e.\ on $\T$, so $\int_J |h(e^{i\theta})|\, \frac{d\theta}{2\pi} > 0$.
+Since $|g_0| \le r_1 < 1$ on $J$ and $|g_0| \le 1$ a.e.\ on $\T$,
+\[
+  \int_0^{2\pi} |g_0(e^{i\theta})|\, |h(e^{i\theta})|\, \frac{d\theta}{2\pi}
+  \le 1 - (1 - r_1) \int_J |h(e^{i\theta})|\, \frac{d\theta}{2\pi} < 1,
+\]
+contradicting $1 \le \int_\T p\, d\mu$. Hence $\psi_{\Omega_2}(A) < \psi_{\Omega_1}(A)$.
+\end{proof}
+
+We next establish a self-contained universal lower bound on $C(\Omega, 2)$ for all bounded
+convex domains, which powers Theorem~\ref{thm:wide_corner}.
+
+\begin{proposition}[Universal $2 \times 2$ Lower Bound on Bounded Convex Domains]\label{prop:three_halves}
+Let $\Omega \subsetneq \C$ be any bounded convex open domain, and let $D(z_0, r) \subset \Omega$
+be a maximal inscribed disk ($r = \max_{z \in \Omega} \dist(z, \partial\Omega)$). Then the
+conformal radius $R_\Omega(z_0)$ satisfies strictly $R_\Omega(z_0) < \frac{4}{3} r$, and
+consequently
+\[
+  C(\Omega, 2) = \Ccb(\Omega, 2) > \frac{3}{2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Because $z \mapsto \dist(z, \partial\Omega)$ is continuous on the compact set $\cl{\Omega}$,
+vanishes on $\partial\Omega$, and is positive on $\Omega$, it attains its maximum $r > 0$
+at some $z_0 \in \Omega$. Let $E = \partial D(z_0, r) \cap \partial\Omega$. We claim that
+$z_0 \in \conv(E)$: otherwise, since $E$ is compact, the separating hyperplane theorem
+provides a unit vector $u \in \T$ and $\eta > 0$ with $\RePart((w - z_0)\bar{u}) \le -\eta$
+for all $w \in E$, and then moving the center to $z_0 + \varepsilon u$ for sufficiently
+small $\varepsilon > 0$ strictly increases $\dist(\cdot, \partial\Omega)$ above $r$,
+contradicting maximality.
+
+At each $p \in E$, the unique tangent line $L_p$ to $\partial D(z_0, r)$ at $p$ is a
+supporting line of $\Omega$ (otherwise the open convex hull of $D(z_0, r)$ and a point of
+$\Omega$ beyond $L_p$ would contain $p$ in its interior). By Carath\'eodory's theorem in
+$\R^2$, $z_0 \in \conv(E)$ yields two cases:
+\begin{enumerate}[label=(\arabic*)]
+  \item $E$ contains two antipodal points $z_0 \pm r e^{i\theta}$. Then $\Omega$ is
+  strictly contained in the unbounded strip $S$ bounded by the two parallel tangent lines
+  at distance $2 r$ centered at $z_0$. By strict domain monotonicity of conformal radius
+  (Schwarz's lemma applied to $a_S \circ a_\Omega^{-1} : \D \to \D$, which is not an
+  automorphism because $\Omega$ is bounded while $S$ is unbounded),
+  $R_\Omega(z_0) < R_S(z_0) = \frac{4}{\pi} r < \frac{4}{3} r$.
+
+  \item $E$ contains three points $p_1, p_2, p_3$ such that $z_0$ lies in the open triangle
+  $\triangle p_1 p_2 p_3$. Then the three tangent lines $L_{p_1}, L_{p_2}, L_{p_3}$ bound a
+  triangle $T \supset \Omega$ circumscribed about $D(z_0, r)$, whose three interior
+  half-angles satisfy $\alpha_1 + \alpha_2 + \alpha_3 = \pi/2$. Choosing $k$ with
+  $\alpha_k = \min(\alpha_1, \alpha_2, \alpha_3) \le \pi/6$, we have $\Omega \subsetneq S^{(k)}$,
+  where $S^{(k)}$ is the unbounded open sector of opening $2\alpha_k$ formed by the two rays
+  from the vertex $v_k$ of $T$. Since $z_0$ lies on the bisector of $S^{(k)}$ at distance
+  $d_k = r / \sin\alpha_k$ from $v_k$, scaling $S_{\alpha_k}$ gives
+  $R_{S^{(k)}}(z_0) = \frac{4\alpha_k}{\pi \sin\alpha_k} r$. Because $\alpha \mapsto \alpha/\sin\alpha$
+  is strictly increasing on $(0, \pi/2)$ and $\Omega \subsetneq S^{(k)}$ strictly, Schwarz's
+  lemma gives
+  \[
+    R_\Omega(z_0) < R_{S^{(k)}}(z_0) = \frac{4\alpha_k}{\pi \sin\alpha_k} r
+    \le \frac{4(\pi/6)}{\pi \sin(\pi/6)} r = \frac{4}{3} r.
+  \]
+\end{enumerate}
+In both cases $R_\Omega(z_0) < \frac{4}{3} r$. Taking $A = \begin{pmatrix} z_0 & 2 r \\ 0 & z_0 \end{pmatrix}$
+(which has $W(A) = \cl{D(z_0, r)} \subset \cl{\Omega}$) and $f = a_\Omega : \Omega \to \D$
+($f(z_0) = 0$, $|f'(z_0)| = 1/R_\Omega(z_0)$) gives
+\[
+  C(\Omega, 2) \ge \|f(A)\| = 2 r |f'(z_0)| = \frac{2 r}{R_\Omega(z_0)} > \frac{2 r}{\frac{4}{3} r} = \frac{3}{2}. \qedhere
+\]
+\end{proof}
+
+\section{Sharp Local Corner-Collapse Characterization: Proof of Theorem~\ref{thm:corner_collapse}}\label{sec:corner_collapse}
+
+\begin{proof}[Proof of Theorem~\ref{thm:corner_collapse}]
+We prove the statement for $\psicb$ and $\Ccb$; the scalar case ($\psi$ and $C$) is
+identical. By translation and rotation we may assume $\zeta = 0$ and that the tangent cone
+of $\Omega$ at $0$ is the symmetric open sector $S_{\alpha_0}$ with $\alpha_0 = \alpha_\zeta \in (0, \pi/2]$
+(where $S_{\pi/2} = \Hp$).
+
+\medskip
+\noindent\textbf{Lower bound.}
+Let $A \in M_d(\C)$ satisfy $W(A) \subset S_{\alpha_0}$. Because $W(A)$ is a compact subset
+of the open sector $S_{\alpha_0}$ and $\frac{1}{r}\Omega \to S_{\alpha_0}$ in the
+Carath\'eodory kernel sense as $r \to 0^+$, for all sufficiently small $r_n \to 0^+$ we
+have $W(A) \subset \frac{1}{r_n}\Omega$, i.e.\ $W(r_n A) \subset \Omega$, and $r_n A \to 0$.
+By Lemma~\ref{lem:continuity}(b),
+$\psicb{}_{,\Omega}(r_n A) = \psicb{}_{,\frac{1}{r_n}\Omega}(A) \to \psicb{}_{,S_{\alpha_0}}(A)$.
+Taking the supremum over all $A$ with $W(A) \subset S_{\alpha_0}$ yields the lower bound
+$\ge \Ccb(S_{\alpha_0}, d)$.
+
+\medskip
+\noindent\textbf{Upper bound.}
+We proceed by strong induction on $d \ge 1$. For $d = 1$, $\psicb{}_{,\Omega}(A_n) = 1 = \Ccb(S_{\alpha_0}, 1)$.
+Now fix $d \ge 2$ and assume the upper bound holds for all dimensions $1 \le d' < d$.
+Let $A_n \in M_d(\C)$ satisfy $W(A_n) \subset \Omega$ and $A_n \to 0$. Passing to a
+subsequence realizing $\limsup_{n \to \infty} \psicb{}_{,\Omega}(A_n)$, set
+$r_n = \|A_n\| > 0$ ($r_n \to 0$), $\widetilde{A}_n = A_n / r_n$, and
+$\Omega_n = \frac{1}{r_n}\Omega$. By convexity of $\Omega$, $\Omega_n \subset S_{\alpha_0}$
+for all $n$ and $\Omega_n \to S_{\alpha_0}$ in the Carath\'eodory kernel sense.
+Passing to a further subsequence, $\widetilde{A}_n \to B$ with $\|B\| = 1$ and
+$W(B) \subset \cl{S_{\alpha_0}}$.
+
+\begin{itemize}
+  \item \emph{Subcase A: $\sigma(B) \subset S_{\alpha_0}$.}
+  By Lemma~\ref{lem:continuity}(b),
+  $\psicb{}_{,\Omega}(A_n) = \psicb{}_{,\Omega_n}(\widetilde{A}_n) \to \psicb{}_{,S_{\alpha_0}}(B) \le \Ccb(S_{\alpha_0}, d)$.
+
+  \item \emph{Subcase B: $\sigma(B) \cap \partial S_{\alpha_0} \neq \emptyset$ and $\sigma(B)$
+  has $\ge 2$ distinct eigenvalues.}
+  By Lemma~\ref{lem:multi_eig} applied to $\widetilde{A}_n \to B$ in $\Omega_n$, for large $n$
+  we obtain unitary block forms $U_n^* \widetilde{A}_n U_n = \begin{pmatrix} \widetilde{T}_n & \widetilde{C}_n \\ 0 & \widetilde{S}_n \end{pmatrix}$
+  with Sylvester solutions $M_n$ satisfying $\|M_n\| \to 0$. Rescaling back by $r_n$ sets
+  $T_n = r_n \widetilde{T}_n \in M_k(\C)$ and $S_n = r_n \widetilde{S}_n \in M_{d-k}(\C)$
+  with $W(T_n), W(S_n) \subset \Omega$, $T_n \to 0$, $S_n \to 0$, and the exact same
+  Sylvester solution $M_n$ ($M_n S_n - T_n M_n = r_n \widetilde{C}_n$). By
+  Lemma~\ref{lem:sylvester} and the induction hypothesis on $k, d - k < d$,
+  \begin{align*}
+    \limsup_{n \to \infty} \psicb{}_{,\Omega}(A_n)
+    &\le \max\bigl(\limsup_{n \to \infty} \psicb{}_{,\Omega}(T_n),\ \limsup_{n \to \infty} \psicb{}_{,\Omega}(S_n)\bigr) \\
+    &\le \max\bigl(\Ccb(S_{\alpha_0}, k),\ \Ccb(S_{\alpha_0}, d - k)\bigr)
+    \le \Ccb(S_{\alpha_0}, d).
+  \end{align*}
+
+  \item \emph{Subcase C: $\sigma(B) = \{\xi\} \subset \partial S_{\alpha_0}$.}
+  By Lemma~\ref{lem:boundary_reducing}, $B = \xi I_d$. Since $\|B\| = 1$, $\xi = e^{\pm i \alpha_0}$;
+  without loss of generality $\xi = e^{i \alpha_0}$.
+  Rotate by $e^{-i\alpha_0}$ so that $\widetilde{\Omega} := e^{-i\alpha_0} \Omega$ lies in
+  $\{\ImPart w < 0\}$ near $0$, bounded above by $w = x - i\phi(x)$ for $x \in [0, x_0]$,
+  where $\phi : [0, x_0] \to [0, \infty)$ is convex with $\phi(0) = 0$ and right derivative
+  $\phi'_+(0) = 0$. By convexity, the one-sided derivatives satisfy
+  $0 \le \phi'_-(x) \le \phi'_+(x) \to 0$ as $x \to 0^+$.
+
+  Let $w_n = \frac{1}{d}\tr(e^{-i\alpha_0} A_n) \in \widetilde{\Omega}$. Since
+  $e^{-i\alpha_0} A_n / r_n \to I_d$, we have $w_n / r_n \to 1$, so
+  $d_n := \dist(w_n, \partial\widetilde{\Omega}) = o(r_n)$. Pick a nearest boundary point
+  $p_n \in \partial\widetilde{\Omega}$ with $|w_n - p_n| = d_n$. Then
+  $p_n = x_n' - i\phi(x_n')$ with $x_n' = (1 + o(1)) r_n \to 0^+$, and the unit vector
+  $\nu_n := (p_n - w_n)/d_n$ is an outward normal to a supporting line of $\widetilde{\Omega}$
+  at $p_n$. Since all supporting slopes at $p_n$ lie in $[0, \phi'_+(x_n')] \to 0$, we have
+  $\nu_n \to i$.
+
+  Set $\beta_n := \|e^{-i\alpha_0} A_n - p_n I_d\| > 0$. Note that
+  $d_n \le \beta_n \le \|e^{-i\alpha_0} A_n - r_n I_d\| + |r_n - p_n| = o(r_n) = o(x_n')$.
+  Put $u_n := -\bar{\nu}_n$ (rotating the inward normal $-\nu_n$ to $+1$) and define
+  \[
+    C_n := \frac{u_n}{\beta_n}(e^{-i\alpha_0} A_n - p_n I_d),
+    \qquad
+    \widehat{\Omega}_n := \frac{u_n}{\beta_n}(\widetilde{\Omega} - p_n).
+  \]
+  Then $\|C_n\| = 1$, $W(C_n) \subset \widehat{\Omega}_n \subset \Hp$, and
+  $\frac{1}{d}\tr(C_n) = \frac{u_n}{\beta_n}(w_n - p_n) = d_n/\beta_n \in (0, 1]$, so
+  $\ImPart \tr(C_n) = 0$.
+  Furthermore, $\widehat{\Omega}_n \to \Hp$ in the Carath\'eodory kernel sense: for any
+  fixed $R > 0$ and $\eta > 0$, a point $z \in Q_{R, \eta} := \{\RePart z \ge \eta, |z| \le R\}$
+  maps to $w = p_n + \beta_n \bar{u}_n z$ with real part $x \in [x_n'/2, 3 x_n'/2]$ (since
+  $\beta_n = o(x_n')$), vertical drop below $-\phi(x_n')$ at least $(\eta/2)\beta_n$
+  (since $\bar{u}_n = -\nu_n \to -i$), and vertical drop bounded by $2 R \beta_n = o(x_n')$.
+  Since the upper boundary $y = -\phi(x)$ deviates from $-\phi(x_n')$ by at most
+  $\phi'_+(3 x_n'/2) \cdot 2 R \beta_n = o(\beta_n)$ on $[x_n'/2, 3 x_n'/2]$, while the
+  lower boundary of $\widetilde{\Omega}$ lies at depth $\ge c_0 x_n' \gg \beta_n$ (from
+  $\frac{1}{x_n'}\widetilde{\Omega} \to e^{-i\alpha_0} S_{\alpha_0}$ with $\alpha_0 > 0$),
+  we have $Q_{R, \eta} \subset \widehat{\Omega}_n$ for all large $n$.
+
+  Passing to a subsequence $C_n \to C$ with $\|C\| = 1$, $W(C) \subset \cl{\Hp}$, and
+  $\ImPart \tr(C) = 0$:
+  \begin{itemize}
+    \item If $\sigma(C) \subset \Hp$, then Lemma~\ref{lem:continuity}(b) gives
+    $\psicb{}_{,\Omega}(A_n) = \psicb{}_{,\widehat{\Omega}_n}(C_n) \to \psicb{}_{,\Hp}(C) = 1 \le \Ccb(S_{\alpha_0}, d)$.
+    \item If $\sigma(C) \cap i\R \neq \emptyset$, then $\ImPart \tr(C) = 0$ and $\|C\| = 1$
+    forbid $C = i y_0 I_d$, so $\sigma(C)$ has $\ge 2$ distinct eigenvalues. Applying
+    Lemma~\ref{lem:multi_eig} to $C_n \to C$ and transforming back to $A_n$ gives blocks
+    $T_n \in M_k(\C)$, $S_n \in M_{d-k}(\C)$ with $W(T_n), W(S_n) \subset \Omega$,
+    $T_n, S_n \to 0$, and $\|M_n\| \to 0$, whence the induction hypothesis yields
+    $\limsup \psicb{}_{,\Omega}(A_n) \le \max(\Ccb(S_{\alpha_0}, k), \Ccb(S_{\alpha_0}, d - k)) \le \Ccb(S_{\alpha_0}, d)$.
+  \end{itemize}
+\end{itemize}
+This completes the induction and establishes both equalities.
+
+\medskip
+\noindent\textbf{Universal attainment criterion.}
+Suppose $\Ccb(\Omega, d) > \Ccb(S_{\alpha_\zeta}, d)$ at every corner
+$\zeta \in \partial\Omega$ ($2\alpha_\zeta < \pi$). Note that at every smooth point
+($2\alpha_\zeta = \pi$), $\Ccb(S_{\pi/2}, d) = 1 < 3/2 < C(\Omega, 2) \le \Ccb(\Omega, d)$
+by Proposition~\ref{prop:three_halves}. Let $d_0 \in \{2, \dots, d\}$ be the smallest
+dimension with $\Ccb(\Omega, d_0) = \Ccb(\Omega, d)$. Then
+$\Ccb(\Omega, d_0 - 1) < \Ccb(\Omega, d_0)$ and, for every $\zeta \in \partial\Omega$,
+$\Ccb(\Omega, d_0) = \Ccb(\Omega, d) > \Ccb(S_{\alpha_\zeta}, d) \ge \Ccb(S_{\alpha_\zeta}, d_0)$.
+Take a maximizing sequence $A_n \in M_{d_0}(\C)$ with $W(A_n) \subset \Omega$ and
+$\psicb{}_{,\Omega}(A_n) \to \Ccb(\Omega, d_0)$. Because $\Omega$ is bounded,
+$\|A_n\| \le 2 \sup_{z \in \Omega} |z|$ is uniformly bounded, so a subsequence converges
+$A_n \to A$ with $W(A) \subset \cl{\Omega}$.
+If $\sigma(A) \cap \partial\Omega \neq \emptyset$ with $\ge 2$ distinct eigenvalues,
+Lemma~\ref{lem:multi_eig} contradicts $\Ccb(\Omega, d_0 - 1) < \Ccb(\Omega, d_0)$.
+If $\sigma(A) = \{\zeta\} \subset \partial\Omega$, then $A = \zeta I_{d_0}$ by
+Lemma~\ref{lem:boundary_reducing}, and the first part of the theorem yields
+$\Ccb(\Omega, d_0) = \lim \psicb{}_{,\Omega}(A_n) \le \Ccb(S_{\alpha_\zeta}, d_0)$,
+contradicting $\Ccb(\Omega, d_0) > \Ccb(S_{\alpha_\zeta}, d_0)$.
+Hence $\sigma(A) \subset \Omega$, Lemma~\ref{lem:continuity}(a) gives
+$\psicb{}_{,\Omega}(A) = \Ccb(\Omega, d_0) = \Ccb(\Omega, d)$, and padding
+$A_* = A \oplus z_0 I_{d - d_0}$ ($z_0 \in \Omega$) yields an interior-spectrum maximizer
+in $M_d(\C)$.
+\end{proof}
+
+\section{Straight-Sided Corners and Circular Lenses: Proof of Theorem~\ref{thm:polygons_lenses}}\label{sec:polygons_lenses}
+
+Before proving Theorem~\ref{thm:polygons_lenses}(b), we record a two-line operator-theoretic
+lemma that guarantees strict interiority of the numerical range inside a disk.
+
+\begin{lemma}[Disk-Contact Lemma]\label{lem:disk_contact}
+Let $B \in M_d(\C)$, $c \in \C$, and $R > 0$. If $\|B - c I\| \le R$ and
+$\sigma(B) \subset D(c, R)$, then $W(B) \Subset D(c, R)$ (i.e.\ $W(B)$ is a compact subset
+of the open disk $D(c, R)$).
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that some unit vector $v \in \C^d$ satisfies
+$|\langle (B - c I) v, v \rangle| = R$. By Cauchy-Schwarz,
+\[
+  R = |\langle (B - c I) v, v \rangle| \le \|(B - c I) v\| \cdot \|v\| \le \|B - c I\| \le R,
+\]
+so equality holds throughout. Equality in Cauchy-Schwarz forces $(B - c I) v = \lambda v$
+for some scalar $\lambda \in \C$ with $|\lambda| = R$, hence $c + \lambda \in \sigma(B) \cap \partial D(c, R)$,
+contradicting $\sigma(B) \subset D(c, R)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:polygons_lenses}]
+We verify the strict corner inequality $C(\Omega, d) > C(S_{\alpha_\zeta}, d)$ and
+$\Ccb(\Omega, d) > \Ccb(S_{\alpha_\zeta}, d)$ at every corner $\zeta \in \partial\Omega$,
+and conclude by Theorem~\ref{thm:corner_collapse}. We write the argument for $\Ccb$; the
+scalar case $C$ is identical.
+
+\medskip
+\noindent\textbf{Part (a): Locally straight-sided corners.}
+Fix a corner $\zeta \in \partial\Omega$ with opening angle $2\alpha_\zeta \in (0, \pi)$.
+After translating and rotating so $\zeta = 0$ and the tangent cone is $S_{\alpha_\zeta}$,
+there exists $r_0 > 0$ such that
+$\Omega \cap D(0, r_0) = S_{\alpha_\zeta} \cap D(0, r_0)$ and $\Omega \subsetneq S_{\alpha_\zeta}$.
+By Theorem~\ref{thm:unbounded}(a), there exists an extremal matrix $A_* \in M_d(\C)$
+attaining $\Ccb(S_{\alpha_\zeta}, d)$ with $W(A_*) \subset \cl{S_{\alpha_\zeta}}$ and
+$\sigma(A_*) \subset S_{\alpha_\zeta}$. Since $W(A_*)$ is compact, choose $\varepsilon > 0$
+small enough that $W(\varepsilon A_*) \subset \cl{D(0, r_0/2)} \cap \cl{S_{\alpha_\zeta}} \subset \cl{\Omega}$
+and $\sigma(\varepsilon A_*) \subset \Omega$.
+Then $\Omega_1 := \frac{1}{\varepsilon} \Omega$ is a bounded convex open set satisfying
+$\Omega_1 \subsetneq S_{\alpha_\zeta}$ and $\sigma(A_*) \subset \Omega_1$.
+Since $\psicb{}_{,S_{\alpha_\zeta}}(A_*) = \Ccb(S_{\alpha_\zeta}, d) > 1$ (by
+\eqref{eq:sector_lower}), Theorem~\ref{thm:strict_mono}(a) applied to
+$\Omega_1 \subsetneq S_{\alpha_\zeta}$ yields
+\[
+  \Ccb(\Omega, d) \ge \psicb{}_{,\Omega}(\varepsilon A_*)
+  = \psicb{}_{,\Omega_1}(A_*) > \psicb{}_{,S_{\alpha_\zeta}}(A_*) = \Ccb(S_{\alpha_\zeta}, d).
+\]
+Since this holds at every corner $\zeta \in \partial\Omega$, Theorem~\ref{thm:corner_collapse}
+gives an interior-spectrum maximizer in $M_d(\C)$.
+
+\medskip
+\noindent\textbf{Part (b): Circular convex lenses $L_\alpha$ ($\alpha \in (0, \pi/2)$).}
+The two corners of $L_\alpha$ lie at $\zeta = \pm 1$, each with interior opening angle
+$2\alpha$. The M\"obius map $M(z) = \frac{1 + z}{1 - z}$ maps $L_\alpha$ conformally onto
+$S_\alpha$, with inverse $M^{-1}(w) = \frac{w - 1}{w + 1}$.
+
+By Theorem~\ref{thm:unbounded}(a), let $A_* \in M_d(\C)$ attain $\Ccb(S_\alpha, d)$ with
+$W(A_*) \subset \cl{S_\alpha}$ and $\sigma(A_*) \subset S_\alpha$. Since $-1 \notin \sigma(A_*)$,
+the M\"obius pull-back
+\[
+  B_* := M^{-1}(A_*) = (A_* - I)(A_* + I)^{-1}
+\]
+is well-defined and satisfies $\sigma(B_*) = M^{-1}(\sigma(A_*)) \subset L_\alpha$.
+Moreover, $S_\alpha = H_+ \cap H_-$ is the intersection of the two open half-planes
+$H_\pm = \{w \in \C : \ImPart(e^{\mp i\alpha} w) \lessgtr 0\}$, whose images under $M^{-1}$
+are precisely the two open disks $D(\pm i\cot\alpha, \csc\alpha)$ defining $L_\alpha$.
+Because $W(A_*) \subset \cl{H_\pm}$, the half-plane von Neumann inequality
+($C(H_\pm, d) = 1$) applied to the M\"obius maps $w \mapsto \sin\alpha \cdot (M^{-1}(w) \mp i\cot\alpha)$
+(which map $H_\pm$ onto $\D$) gives
+\[
+  \|B_* \mp i\cot\alpha\, I\| \le \csc\alpha.
+\]
+Since $\sigma(B_*) \subset L_\alpha = D(i\cot\alpha, \csc\alpha) \cap D(-i\cot\alpha, \csc\alpha)$,
+Lemma~\ref{lem:disk_contact} applied to each disk implies that
+\[
+  W(B_*) \Subset D(i\cot\alpha, \csc\alpha) \cap D(-i\cot\alpha, \csc\alpha) = L_\alpha.
+\]
+Because $L_\alpha$ is a bounded convex open set containing $0$ and $W(B_*)$ is a compact
+subset of $L_\alpha$, there exists $\delta \in (0, 1)$ such that
+$W(B_*) \subset (1 - \delta) L_\alpha \subsetneq L_\alpha$.
+Setting $\widetilde{B} := (1 - \delta)^{-1} B_*$, we have $W(\widetilde{B}) \subset L_\alpha$,
+$\sigma(\widetilde{B}) \subset L_\alpha$, and $\sigma(B_*) \subset (1 - \delta) L_\alpha$.
+Applying Theorem~\ref{thm:strict_mono}(a) to $\Omega_1 = (1 - \delta) L_\alpha \subsetneq L_\alpha = \Omega_2$
+and conformal invariance under $M : L_\alpha \to S_\alpha$ yields
+\[
+  \Ccb(L_\alpha, d) \ge \psicb{}_{,L_\alpha}(\widetilde{B})
+  = \psicb{}_{,(1-\delta) L_\alpha}(B_*)
+  > \psicb{}_{,L_\alpha}(B_*)
+  = \psicb{}_{,S_\alpha}(A_*) = \Ccb(S_\alpha, d).
+\]
+By Theorem~\ref{thm:corner_collapse}, both $C(L_\alpha, d)$ and $\Ccb(L_\alpha, d)$ are
+attained by interior-spectrum matrices for every $d \ge 2$.
+\end{proof}
+
+\begin{remark}[Explicit Witness for $L_{\pi/4}$ in Dimension $d = 2$]
+At $\alpha = \pi/4$, the sector extremal $A_0 = \begin{pmatrix} 1 & \sqrt{2} \\ 0 & 1 \end{pmatrix}$
+has $W(A_0) = \cl{D(1, 1/\sqrt{2})} \subset \cl{S_{\pi/4}}$ touching both boundary rays.
+Its M\"obius pull-back is
+$B_0 = (A_0 - I)(A_0 + I)^{-1} = \begin{pmatrix} 0 & 1/\sqrt{2} \\ 0 & 0 \end{pmatrix}$,
+whose numerical range is the closed disk $W(B_0) = \cl{D(0, \frac{1}{2\sqrt{2}})}$, strictly
+inside the inradius $\sqrt{2} - 1$ of $L_{\pi/4}$:
+$\frac{1}{2\sqrt{2}} \le 0.3535533906 < 0.4142135623 \le \sqrt{2} - 1$
+(equivalent to $8 < 9$, with rational separator $23/64$ via $8 \cdot 64 = 512 < 529 = 23^2$).
+\end{remark}
+
+\section{Completely Bounded Sector Bound and Unconditional Wide-Corner Attainment: Proof of Theorem~\ref{thm:wide_corner}}\label{sec:wide_corner}
+
+\begin{proof}[Proof of Theorem~\ref{thm:wide_corner}]
+\textbf{Part (a): Subtracted double-layer CB bound on $S_\alpha$.}
+Fix $\alpha \in (0, \pi/2)$ and put $\beta = \beta(\alpha) = 1 - 2\alpha/\pi \in (0, 1)$
+and $p = \pi/(2\alpha) > 1$. Fix $d \ge 1$, $m \ge 1$, and $A \in M_d(\C)$ with
+$W(A) \subset S_\alpha$. Let
+$K_m := \sup \{ \|H(A)\| : H \in H^\infty(S_\alpha; M_m(\C)),\ \|H\|_{S_\alpha} \le 1 \}$,
+which satisfies $1 \le K_m \le 1 + \sqrt{2}$ by \cite{CrouzeixPalencia2017,RansfordSchwenninger2018}.
+
+Given any $F \in H^\infty(S_\alpha; M_m(\C))$ with $\|F\|_{S_\alpha} \le 1$, write
+$F = G \circ a_\alpha$ with $G \in H^\infty(\D; M_m(\C))$, $\|G\|_\D \le 1$, and consider
+the dilations $F_r(z) := G(r a_\alpha(z))$ for $r \in (0, 1)$. Because
+$a_\alpha(z) = (z^p - 1)/(z^p + 1)$ satisfies $a_\alpha(z) + 1 = O(|z|^p)$ as $z \to 0$
+and $a_\alpha(z) - 1 = O(|z|^{-p})$ as $|z| \to \infty$ (with $p > 1$), the function $F_r$
+is holomorphic on $S_\alpha$, smooth on $\partial S_\alpha \setminus \{0\}$, continuous on
+$\cl{S_\alpha} \cup \{\infty\}$ with finite limit $F_r(\infty) = G(r)$, and satisfies
+$\|F_r\|_{S_\alpha} \le 1$, $\|F_r(z) - F_r(0)\| = O(|z|^p)$ near $0$, and
+$\|F_r(z) - F_r(\infty)\| = O(|z|^{-p})$ as $|z| \to \infty$. Moreover $F_r(A) \to F(A)$
+as $r \to 1^-$.
+
+For $R > \max_{z \in W(A)} |z|$, consider the truncated circular sector
+$S_{\alpha, R} = S_\alpha \cap D(0, R)$ with positively oriented boundary consisting of the
+lower segment $\Gamma_{-, R} = [0, R e^{-i\alpha}]$, the circular arc
+$\gamma_R = \{R e^{i\theta} : -\alpha \le \theta \le \alpha\}$, and the upper segment
+$\Gamma_{+, R}$ (from $R e^{i\alpha}$ to $0$). Define on $S_{\alpha, R}$
+\[
+  G_R(z) := \frac{1}{2\pi i} \int_{\partial S_{\alpha, R}} \frac{F_r(\sigma)^*}{\sigma - z}\, d\sigma.
+\]
+By Cauchy's integral formula on $S_{\alpha, R}$,
+\[
+  F_r(A) + G_R(A)^* = \int_{\partial S_{\alpha, R}} F_r(\sigma) \otimes \mu_R(\sigma, A)\, |d\sigma|,
+\]
+where the double-layer kernel
+\[
+  \mu_R(\sigma, A) := \frac{1}{2\pi i}\Bigl( (\sigma I - A)^{-1} \frac{d\sigma}{|d\sigma|}
+    - (\bar{\sigma} I - A^*)^{-1} \frac{d\bar{\sigma}}{|d\sigma|} \Bigr)
+\]
+is positive semidefinite on $\partial S_{\alpha, R}$ by convexity of $S_{\alpha, R}$ and
+$W(A) \subset S_{\alpha, R}$ \cite{CrouzeixPalencia2017}.
+On the circular arc $\gamma_R$, $\sigma = R e^{i\theta}$ gives
+\[
+  \mu_R(R e^{i\theta}, A)\, |d\sigma|
+  = \frac{1}{2\pi} \Bigl( R e^{i\theta}(R e^{i\theta} I - A)^{-1} + R e^{-i\theta}(R e^{-i\theta} I - A^*)^{-1} \Bigr) d\theta
+  \xrightarrow{R \to \infty} \frac{1}{\pi} I_d\, d\theta
+\]
+uniformly on $[-\alpha, \alpha]$. Since $F_r(R e^{i\theta}) \to F_r(\infty)$ uniformly,
+\[
+  \lim_{R \to \infty} \int_{\gamma_R} F_r(\sigma) \otimes \mu_R(\sigma, A)\, |d\sigma|
+  = \frac{2\alpha}{\pi} F_r(\infty) \otimes I_d.
+\]
+Now split $F_r(\sigma)^* = (F_r(\sigma) - F_r(\infty))^* + F_r(\infty)^*$ inside $G_R(z)$.
+Since $\|F_r(\sigma) - F_r(\infty)\| = O(|\sigma|^{-p})$ with $p > 1$, the ray integrals
+converge absolutely as $R \to \infty$ while the arc integral of $F_r(\sigma) - F_r(\infty)$
+vanishes, so the limit
+\[
+  \widetilde{G}_r(z) := \lim_{R \to \infty} G_R(z) - \frac{2\alpha}{\pi} F_r(\infty)^*
+  = \beta F_r(\infty)^* + \frac{1}{2\pi i} \int_{\partial S_\alpha} \frac{(F_r(\sigma) - F_r(\infty))^*}{\sigma - z}\, d\sigma
+\]
+defines a holomorphic $M_m(\C)$-valued function on $S_\alpha$. Moreover, passing to
+$R \to \infty$ gives
+\begin{equation}\label{eq:S0_identity}
+  \mathcal{S}_0^{(m)}(F_r) := F_r(A) + \widetilde{G}_r(A)^*
+  = \int_{\partial S_\alpha} F_r(\sigma) \otimes \mu(\sigma, A)\, |d\sigma|,
+\end{equation}
+where $\mu(\sigma, A) \ge 0$ on $\partial S_\alpha = \Gamma_- \cup \Gamma_+$.
+Evaluating \eqref{eq:S0_identity} at the constant function $F_r \equiv I_m$ (for which
+$\widetilde{G}_r \equiv \beta I_m$) yields
+$\int_{\partial S_\alpha} \mu(\sigma, A)\, |d\sigma| = (1 + \beta) I_d$.
+Because $F_r \mapsto \int_{\partial S_\alpha} F_r(\sigma) \otimes \mu(\sigma, A)\, |d\sigma|$
+is completely positive, its completely bounded norm equals the norm of its value at $I$, so
+\begin{equation}\label{eq:S0_bound}
+  \bigl\| F_r(A) + \widetilde{G}_r(A)^* \bigr\| \le (1 + \beta) \|F_r\|_{S_\alpha} \le 1 + \beta.
+\end{equation}
+
+Next we prove $\|\widetilde{G}_r\|_{S_\alpha} \le \beta$. For any smooth boundary point
+$\zeta \in \Gamma_+ \setminus \{0\}$ (and symmetrically on $\Gamma_- \setminus \{0\}$),
+applying Sokhotski-Plemelj to $G_R$ and to the conjugate of Cauchy's formula for $F_r$ on
+$S_{\alpha, R}$ gives the standard double-layer boundary value \cite{CrouzeixPalencia2017}
+\[
+  G_R(\zeta) = \int_{\partial S_{\alpha, R}} F_r(\sigma)^*\, \mu_R(\sigma, \zeta)\, |d\sigma|,
+  \qquad \mu_R(\sigma, \zeta)\, |d\sigma| = \frac{1}{\pi}\, d\arg(\sigma - \zeta) \ge 0.
+\]
+Along the segment $\Gamma_{+, R}$ containing $\zeta$, $\arg(\sigma - \zeta)$ is constant,
+so $\mu_R(\sigma, \zeta) \equiv 0$. Along the circular arc $\gamma_R$, the visual angle
+subtended from $\zeta$ approaches $2\alpha$ as $R \to \infty$, yielding
+\[
+  \lim_{R \to \infty} \int_{\gamma_R} F_r(\sigma)^* \mu_R(\sigma, \zeta)\, |d\sigma|
+  = \frac{2\alpha}{\pi} F_r(\infty)^*.
+\]
+Along the opposite ray $\Gamma_-$, the visual angle subtended from $\zeta$ equals
+$\pi - 2\alpha$, so $\int_{\Gamma_-} \mu(\sigma, \zeta)\, |d\sigma| = (\pi - 2\alpha)/\pi = \beta$.
+Subtracting $\frac{2\alpha}{\pi} F_r(\infty)^*$ leaves
+\[
+  \widetilde{G}_r(\zeta) = \int_{\Gamma_-} F_r(\sigma)^*\, \mu(\sigma, \zeta)\, |d\sigma|,
+  \qquad \|\widetilde{G}_r(\zeta)\| \le \beta \|F_r\|_{S_\alpha} \le \beta
+  \quad (\zeta \in \partial S_\alpha \setminus \{0\}).
+\]
+Furthermore, $\|F_r(\sigma) - F_r(0)\| = O(|\sigma|^p)$ near $0$ and
+$\|F_r(\sigma) - F_r(\infty)\| = O(|\sigma|^{-p})$ at $\infty$ ($p > 1$) ensure that
+$\widetilde{G}_r$ is bounded on $S_\alpha$. Hence for any unit vectors $u, v \in \C^m$,
+the bounded holomorphic function $w \mapsto \langle \widetilde{G}_r(a_\alpha^{-1}(w)) u, v \rangle$
+on $\D$ has boundary modulus $\le \beta$ everywhere on $\T \setminus \{-1, 1\}$; by the
+Poisson integral formula in $H^\infty(\D)$, $|\langle \widetilde{G}_r(z) u, v \rangle| \le \beta$
+for all $z \in S_\alpha$, giving $\|\widetilde{G}_r\|_{S_\alpha} \le \beta$.
+
+Now set $T = F_r(A)$, $E = \widetilde{G}_r(A)$, and $S = T + E^*$. By \eqref{eq:S0_bound},
+$\|S\| \le 1 + \beta$. Since the holomorphic functional calculus on $M_m(\C)$-valued
+functions is an algebra homomorphism, $T E T = (F_r \widetilde{G}_r F_r)(A)$, where
+$H := F_r \widetilde{G}_r F_r \in H^\infty(S_\alpha; M_m(\C))$ satisfies
+$\|H\|_{S_\alpha} \le \|F_r\|_{S_\alpha}^2 \|\widetilde{G}_r\|_{S_\alpha} \le \beta$.
+Therefore $\|T E T\| = \|H(A)\| \le \beta K_m$. From the identity
+$T T^* T = T S^* T - T E T$ and the $C^*$-identity $\|T T^* T\| = \|T\|^3$, we obtain
+\[
+  \|T\|^3 = \|T S^* T - T E T\| \le \|T\|^2 \|S\| + \|T E T\| \le (1 + \beta) \|T\|^2 + \beta K_m.
+\]
+Letting $r \to 1^-$ and taking the supremum over all $F \in H^\infty(S_\alpha; M_m(\C))$
+with $\|F\|_{S_\alpha} \le 1$ yields $K_m^3 \le (1 + \beta) K_m^2 + \beta K_m$. Dividing
+by $K_m \ge 1$ gives $K_m^2 - (1 + \beta) K_m - \beta \le 0$, hence
+$K_m \le \Kcb(\alpha)$. Since $d, m, A$ were arbitrary, $\Ccb(S_\alpha) \le \Kcb(\alpha)$.
+At $\alpha = 7\pi/20$, $\beta = 3/10$, $1 + 6\beta + \beta^2 = 289/100 = (17/10)^2$, and
+$\Kcb(7\pi/20) = \frac{1}{2}(13/10 + 17/10) = 3/2$. The enclosures for $\Kcb(\pi/4)$ and
+$\Kcb(\pi/3)$ follow from the exact integer squares in Section~\ref{sec:verif}.
+
+\medskip
+\noindent\textbf{Part (b): All-dimension wide-corner attainment ($2\alpha_{\min} \ge 126^\circ$).}
+Let $\Omega \subsetneq \C$ be any bounded convex open domain with $2\alpha_{\min} \ge 7\pi/10$.
+At every corner $\zeta \in \partial\Omega$, $\alpha_\zeta \ge 7\pi/20$, so
+$\beta(\alpha_\zeta) \le 3/10$. Because $\beta \mapsto \frac{1}{2}(1 + \beta + \sqrt{1 + 6\beta + \beta^2})$
+is strictly increasing on $[0, 1]$, part~(a) and Proposition~\ref{prop:three_halves} yield
+\[
+  C(S_{\alpha_\zeta}, d) \le \Ccb(S_{\alpha_\zeta}, d) \le \Kcb(\alpha_\zeta) \le \Kcb(7\pi/20)
+  = \frac{3}{2} < C(\Omega, 2) \le C(\Omega, d) \le \Ccb(\Omega, d)
+\]
+for every $d \ge 2$. Theorem~\ref{thm:corner_collapse} immediately gives interior-spectrum
+attainment for both $C(\Omega, d)$ and $\Ccb(\Omega, d)$.
+
+\medskip
+\noindent\textbf{Part (c): Exact $2 \times 2$ threshold $\alpha_*$.}
+By Crouzeix's $2 \times 2$ formula \cite[Theorem~4.2]{Crouzeix2004} applied to the
+symmetric sector $S_\alpha$, the constant $C(S_\alpha, 2) = \Ccb(S_\alpha, 2)$ equals the
+supremum over pairs of eigenvalues $\lambda_1, \lambda_2 \in S_\alpha$ of
+\[
+  \psi(\lambda_1, \lambda_2; \alpha)
+  = \frac{g + \sqrt{g^2 + 4 \lambda^2}}{2},
+\]
+where $\lambda = \bigl|\frac{a_\alpha(\lambda_1) - a_\alpha(\lambda_2)}{1 - \overline{a_\alpha(\lambda_1)} a_\alpha(\lambda_2)}\bigr|$
+is the pseudohyperbolic distance in $S_\alpha$ and $g = \frac{2 b \lambda}{|\lambda_1 - \lambda_2|}$
+with $2 b$ the maximal minor axis of an ellipse with foci $\lambda_1, \lambda_2$ inscribed
+in $S_\alpha$. By scale invariance and symmetry of $S_\alpha$, maximizing $b / |\lambda_1 - \lambda_2|$
+at fixed $\lambda$ occurs along the bisector $\lambda_1 = e^{-t}$, $\lambda_2 = e^{t}$
+($t \ge 0$), where the maximal inscribed ellipse with foci $e^{\pm t}$ touches both rays
+$\arg z = \pm \alpha$ and has minor semi-axis $b = \sin\alpha$, focal half-distance
+$\sinh t$, and pseudohyperbolic distance $\lambda(t, \alpha) = \tanh\!\left(\frac{\pi t}{4\alpha}\right)$
+(verified against general off-bisector angles $\phi \in (0, \alpha)$ in Section~\ref{sec:verif}).
+Thus $C(S_\alpha, 2) = \sup_{t \ge 0} \psi_{\mathrm{real}}(t, \alpha)$, where
+\[
+  \psi_{\mathrm{real}}(t, \alpha) = \frac{g(t, \alpha) + \sqrt{g(t, \alpha)^2 + 4 \lambda(t, \alpha)^2}}{2},
+  \qquad g(t, \alpha) = \frac{2\sin\alpha\, \lambda(t, \alpha)}{\sinh t},
+  \qquad \psi_{\mathrm{real}}(0, \alpha) = \frac{\pi \sin\alpha}{2\alpha}.
+\]
+Expanding around $t = 0$ shows
+\[
+  \frac{\psi_{\mathrm{real}}(t, \alpha)}{\psi_{\mathrm{real}}(0, \alpha)}
+  = 1 + \frac{t^2}{2}\!\left( 1 - \frac{1}{3}\Bigl(\frac{\pi \sin\alpha}{2\alpha}\Bigr)^2 - \frac{2}{3}\sin^2\alpha \right) + O(t^4).
+\]
+At $\alpha = \pi/4$, $\frac{1}{3}(\sqrt{2})^2 + \frac{2}{3}(\frac{1}{2}) = 1$ (exact phase
+transition) and $\psi_{\mathrm{real}}(t, \pi/4)$ decreases monotonically from
+$\psi_{\mathrm{real}}(0, \pi/4) = \sqrt{2}$, giving $C(S_{\pi/4}, 2) = \sqrt{2} < 3/2$.
+Moreover, because $S_{\alpha_1} \subsetneq S_{\alpha_2}$ for $0 < \alpha_1 < \alpha_2 < \pi/2$,
+$\alpha \mapsto C(S_\alpha, 2)$ is strictly decreasing (directly, both
+$\lambda(t, \alpha) = \tanh(\frac{\pi t}{4\alpha})$ and
+$g(t, \alpha) = \frac{2\sin\alpha}{\sinh t}\tanh(\frac{\pi t}{4\alpha})$ decrease strictly
+in $\alpha$, since $\frac{\partial}{\partial\alpha}\log(\sin\alpha \tanh(\frac{\pi t}{4\alpha}))
+= \cot\alpha - \frac{\pi t}{2\alpha^2 \sinh(\pi t/(2\alpha))} < \cot\alpha - \frac{1}{\alpha} < 0$
+for all $\alpha \in (0, \pi/2)$ and $t > 0$).
+
+At $\alpha = \pi/6$, our exact-$\mathbb{Q}$ witness $t = 27/100$ certifies
+$C(S_{\pi/6}, 2) \ge \psi_{\mathrm{real}}(27/100, \pi/6) \in [1.5040411704, 1.5040411706] > 3/2$.
+For the unique crossing $\alpha_*$ solving $C(S_{\alpha_*}, 2) = 3/2$:
+\begin{itemize}
+  \item At $\alpha_L = 53717/10^5 = 0.53717$, evaluating at $t = 264/1000$ certifies
+  $\psi_{\mathrm{real}}(264/1000, \alpha_L) \ge 1.500000802909 > 3/2$, proving $\alpha_* > \alpha_L$.
+  \item At $\alpha_U = 53718/10^5 = 0.53718$, exact rational interval arithmetic certifies
+  $\psi_{\mathrm{real}}(t, \alpha_U) < 3/2$ on $(0, 1/100]$ (via $g \le \frac{\pi\sin\alpha_U}{2\alpha_U}$
+  and $\lambda \le \tanh(\frac{\pi}{400\alpha_U})$), on $6196$ adaptive dyadic subintervals
+  covering $[1/100, 2]$ (maximum upper bound $\le 1.4999999998 < 3/2$), and on the tail
+  $t \ge 2$ (via $g \le \frac{2\sin\alpha_U}{\sinh 2}$ and $\lambda < 1$), proving
+  $C(S_{\alpha_U}, 2) < 3/2$ and hence $\alpha_* < \alpha_U$.
+\end{itemize}
+Converting radians to degrees gives $2\alpha_* \in [61.55514^\circ, 61.55629^\circ]$.
+Whenever a bounded convex open domain $\Omega \subsetneq \C$ satisfies
+$2\alpha_{\min} \ge 2\alpha_*$, monotonicity of $C(S_\alpha, 2)$ and
+Proposition~\ref{prop:three_halves} give
+$C(S_{\alpha_\zeta}, 2) \le C(S_{\alpha_*}, 2) = 3/2 < C(\Omega, 2)$ at every corner
+$\zeta \in \partial\Omega$, so Theorem~\ref{thm:corner_collapse} guarantees interior-spectrum
+attainment of $C(\Omega, 2) = \Ccb(\Omega, 2)$.
+\end{proof}
+
+\section{Hadamard Variational Dominance at Curved Corners: Proof of Theorem~\ref{thm:hadamard}}\label{sec:hadamard}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hadamard}]
+Let $a_\alpha(z) = (z^p - 1)/(z^p + 1)$ ($p = \pi/(2\alpha) > 1$) be the conformal map from
+$S_\alpha$ to $\D$ with $a_\alpha(1) = 0$. On the boundary rays $z = t e^{\pm i\alpha}$
+($t > 0$), we have $z^p = \pm i t^p$, so $|z^p + 1|^2 = 1 + t^{2p}$ and
+\[
+  |a_\alpha'(t e^{\pm i\alpha})| = \left| \frac{2 p z^{p-1}}{(z^p + 1)^2} \right|
+  = \frac{2 p t^{p-1}}{1 + t^{2p}}.
+\]
+By Hadamard's variational formula for the Green's function (equivalently, conformal radius)
+under an inward normal displacement $\delta n_\pm(t) \ge 0$ along the two rays $\Gamma_\pm$
+of $\partial S_\alpha$,
+\begin{equation}\label{eq:hadamard_gen}
+  -\delta \log R_{S_\alpha}(1)
+  = \frac{1}{2\pi} \int_0^\infty |a_\alpha'(t e^{i\alpha})|^2 \bigl(\delta n_+(t) + \delta n_-(t)\bigr)\, dt
+  = \frac{2 p^2}{\pi} \int_0^\infty \frac{t^{2p - 2}}{(1 + t^{2p})^2} \bigl(\delta n_+(t) + \delta n_-(t)\bigr)\, dt.
+\end{equation}
+
+For the symmetric power perturbation $\delta n_+(t) = \delta n_-(t) = \varepsilon t^{1 + \gamma}$
+($\gamma \in (0, 1]$), substituting $u = t^{2p}$ ($du = 2 p t^{2p - 1}\, dt$) yields
+\[
+  -\delta \log R_{S_\alpha}(1)
+  = \frac{2 p \varepsilon}{\pi} \int_0^\infty \frac{u^{\gamma / (2p)}}{(1 + u)^2}\, du.
+\]
+Set $q = \gamma/(2p) = \alpha\gamma/\pi \in (0, 1/2)$. By the standard Euler Beta identity
+$\int_0^\infty u^q (1 + u)^{-2}\, du = \Gamma(1 + q)\Gamma(1 - q) = \pi q / \sin(\pi q)$,
+we obtain
+\[
+  -\delta \log R_{S_\alpha}(1)
+  = \frac{2 p \varepsilon}{\pi} \cdot \frac{\pi (\alpha\gamma/\pi)}{\sin(\alpha\gamma)}
+  = \frac{\gamma}{\sin(\alpha\gamma)}\, \varepsilon.
+\]
+On the other hand, the closest point on $\Gamma_\pm$ to $z_0 = 1$ is
+$t_0 e^{\pm i\alpha}$ with $t_0 = \cos\alpha$, at distance $d(1, \partial S_\alpha) = \sin\alpha$.
+Hence the first-order relative decrease in boundary distance is
+\[
+  -\delta \log d(1, \partial S_\alpha)
+  = \frac{\delta n(t_0)}{d(1, \partial S_\alpha)}
+  = \frac{\cos^{1+\gamma}\alpha}{\sin\alpha}\, \varepsilon.
+\]
+Dividing the two expressions yields the exact identity in \eqref{eq:hadamard_ratio}.
+Since $\sin(\alpha\gamma) < \alpha\gamma$ and $\cos^{1+\gamma}\alpha < \cos\alpha$ for all
+$\alpha \in (0, \pi/2)$ and $\gamma \in (0, 1]$,
+\[
+  \frac{\gamma \sin\alpha}{\sin(\alpha\gamma) \cos^{1+\gamma}\alpha}
+  > \frac{\gamma \sin\alpha}{(\alpha\gamma) \cos\alpha}
+  = \frac{\tan\alpha}{\alpha} > 1.
+\]
+At $\gamma = 1$, the ratio simplifies to $\sec^2\alpha$; at $\alpha = \pi/4$, $\gamma = 1/2$,
+it equals $\frac{(1/2)(1/\sqrt{2})}{\sin(\pi/8) (1/\sqrt{2})^{3/2}} = \sqrt{1 + \sqrt{2}}$.
+
+Finally, set $\alpha = \pi/4$ ($p = 2$, $t_0 = 1/\sqrt{2}$) and let $\delta n_\pm(t) \ge 0$
+be any (not necessarily symmetric) convex functions with $\delta n_\pm(0) = 0$ and
+$\delta n_+(t_0) + \delta n_-(t_0) > 0$. By convexity and $\delta n_\pm(0) = 0$, for every
+$t \ge t_0 = 1/\sqrt{2}$ we have
+$\delta n_\pm(t) \ge (t / t_0) \delta n_\pm(t_0) = \sqrt{2}\, t\, \delta n_\pm(t_0)$.
+Shift the center vertically to $z_0(\varepsilon) = 1 - i\varepsilon c$ with
+$c = \frac{1}{\sqrt{2}}(\delta n_+(t_0) - \delta n_-(t_0))$. By conjugation symmetry of
+$S_{\pi/4}$, $\left.\frac{\partial}{\partial y} \log R_{S_{\pi/4}}(1 + i y)\right|_{y=0} = 0$,
+so the vertical shift changes $\log R$ only at order $O(\varepsilon^2)$, while equalizing
+the first-order distance drops to $\Gamma_+$ and $\Gamma_-$ at their average
+$\delta d = \frac{\varepsilon}{2}(\delta n_+(t_0) + \delta n_-(t_0))$, giving
+$-\delta \log d(z_0(\varepsilon)) = \frac{\sqrt{2}}{2}(\delta n_+(t_0) + \delta n_-(t_0)) \varepsilon$.
+Bounding \eqref{eq:hadamard_gen} from below by the tail $t \ge 1/\sqrt{2}$ alone and
+substituting $u = t^4$ gives
+\begin{align*}
+  -\delta \log R(z_0(\varepsilon))
+  &\ge \frac{8\sqrt{2}}{\pi}\bigl(\delta n_+(t_0) + \delta n_-(t_0)\bigr)\varepsilon
+      \int_{1/\sqrt{2}}^\infty \frac{t^3}{(1 + t^4)^2}\, dt \\
+  &= \frac{8\sqrt{2}}{\pi}\bigl(\delta n_+(t_0) + \delta n_-(t_0)\bigr)\varepsilon
+      \cdot \frac{1}{4}\!\left[\frac{-1}{1 + u}\right]_{1/4}^\infty
+  = \frac{8\sqrt{2}}{5\pi}\bigl(\delta n_+(t_0) + \delta n_-(t_0)\bigr)\varepsilon.
+\end{align*}
+Dividing by $-\delta \log d(z_0(\varepsilon))$ yields \eqref{eq:hadamard_tail}.
+\end{proof}
+
+\section{Computational Certification and Formal Verification}\label{sec:verif}
+
+All numerical enclosures and core algebraic inequalities in this paper are independently
+verified across four layers in the public MIT repository:
+\begin{center}
+  \url{https://github.com/lluiseriksson/crouzeix-corner-unbounded-attainment}
+\end{center}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Exact-$\mathbb{Q}$ certified enclosures (\texttt{verify\_zero\_float.py}) and 60-digit checks (\texttt{hp\_check.py}).}
+\label{tab:certs}
+\smallskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Exact / Certified Enclosure & Role in Paper \\
+\midrule
+$\Kcb(7\pi/20)$ ($\beta = 3/10$) & $3/2$ exact ($289/100 = (17/10)^2$) & Theorem~\ref{thm:wide_corner}(a),(b) \\
+$\Kcb(\pi/4) = (3 + \sqrt{17})/4$ & $[1.780776406404, 1.780776406405]$ & Theorem~\ref{thm:wide_corner}(a) \\
+$\Kcb(\pi/3) = (2 + \sqrt{7})/3$ & $[1.548583770354, 1.548583770355]$ & Theorem~\ref{thm:wide_corner}(a) \\
+$C(S_{\pi/4}, 2) = \sqrt{2}$ & $[1.414213562373, 1.414213562374] < 3/2$ & Theorem~\ref{thm:wide_corner}(c) \\
+$\psi_{\mathrm{real}}(27/100, \pi/6)$ & $[1.5040411704, 1.5040411706] > 3/2$ & Theorem~\ref{thm:wide_corner}(c) \\
+$\alpha_*$ (rad) & $[0.53717, 0.53718]$ ($6196$ dyadic intervals) & Theorem~\ref{thm:wide_corner}(c) \\
+$2\alpha_*$ (deg) & $[61.55514^\circ, 61.55629^\circ]$ & Theorem~\ref{thm:wide_corner}(c) \\
+$W(B_0)$ radius vs.\ inradius of $L_{\pi/4}$ & $\le 0.3535533906 < 0.4142135623$ ($512 < 529$) & Theorem~\ref{thm:polygons_lenses}(b) \\
+$16/(5\pi)$ (tail at $\alpha = \pi/4$) & $[1.018591635788, 1.018591635789] > 1$ & Theorem~\ref{thm:hadamard} \\
+$\sqrt{1 + \sqrt{2}}$ ($\alpha = \pi/4, \gamma = 1/2$) & $[1.553773974030, 1.553773974031] > 1$ & Theorem~\ref{thm:hadamard} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Zero-float exact rational verification} (script \texttt{verify/verify\_zero\_float.py}):
+  AST-audited to contain zero floating-point literals, zero \texttt{float} calls, and zero
+  floating-point imports (\texttt{AST\_AUDIT = (0, 0, 0) PASS}). Uses pure
+  \texttt{fractions.Fraction} power series with outward dyadic rounding to certify every
+  entry of Table~\ref{tab:certs}, including the branch-and-bound proof of
+  $\sup_{t \ge 0} \psi_{\mathrm{real}}(t, 53718/10^5) \le 1.4999999998 < 3/2$ over
+  $(0, 1/100]$, $6196$ dyadic subintervals of $[1/100, 2]$, and $t \ge 2$.
+  \item \emph{60-digit precision verification} (script \texttt{verify/hp\_check.py}):
+  independently cross-checks all constants, off-bisector optimality of $\psi_{\mathrm{real}}$
+  for $C(S_\alpha, 2)$, and Hadamard quadrature to $60$ decimal digits (\texttt{HP\_ALL\_PASS}).
+  \item \emph{Automated test suite with negative controls} (script
+  \texttt{tests/test\_crouzeix\_attainment.py}): $19$ tests passing under
+  \texttt{pytest -W error}, verifying the strip Schur bound $\|U_0\|_F \le \sqrt{2 d}$,
+  Sylvester semigroup decoupling, M\"obius pull-back strict interiority in $L_\alpha$, the
+  subtracted double-layer operator identities of Theorem~\ref{thm:wide_corner}(a), Paulsen
+  condition-number reduction, and negative controls demonstrating sharpness of each
+  hypothesis.
+  \item \emph{Lean~4.36.0 \texttt{Init}-only formalization} (file
+  \texttt{lean/CrouzeixAttainment.lean}): compiles under
+  \texttt{-DwarningAsError=true} with zero \texttt{sorry}, \texttt{admit}, or
+  \texttt{native\_decide}, and with axioms strictly contained in
+  $\{\texttt{propext}, \texttt{Quot.sound}\}$ (checked by \texttt{lean/AuditAxioms.lean}).
+  Formalizes the quadratic factorization and strict crossing below $3/2$ at $\beta < 3/10$,
+  exact integer enclosures for $\Kcb(\pi/4)$ and $\Kcb(\pi/3)$, the Paulsen
+  condition-number strict drop, the Sylvester decoupling margin, the Lagrange collinearity
+  identity underlying Lemma~\ref{lem:disk_contact}, and the integer certificates for
+  $L_{\pi/4}$ and $16/(5\pi) > 1$.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

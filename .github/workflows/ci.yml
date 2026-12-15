@@ -1,0 +1,62 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip mpmath numpy scipy pytest
+      - name: Layer 1 - Zero-float exact-Q verification
+        run: python -W error verify/verify_zero_float.py
+      - name: Layer 2 - 60-digit precision verification
+        run: python -W error verify/hp_check.py
+      - name: Layer 5 - Paper constants and hygiene cross-check
+        run: python -W error verify/check_paper_constants.py
+      - name: Layer 3 - Pytest suite with adversarial negative controls
+        run: pytest -W error -v
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_ENV"
+      - name: Build Lean library and audit axioms
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean AuditAxioms.lean > audit_out.txt
+          cat audit_out.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          src = Path("CrouzeixAttainment.lean").read_text(encoding="utf-8")
+          src_nc = re.sub(r"/-.*?-/", "", src, flags=re.S)
+          code_lines = [l for l in src_nc.splitlines() if not l.lstrip().startswith("--")]
+          for bad in ("sorry", "admit", "native_decide"):
+              assert not any(bad in l for l in code_lines), f"Found forbidden {bad}"
+
+          audit = Path("audit_out.txt").read_text(encoding="utf-8")
+          allowed = {"propext", "Quot.sound"}
+          for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", audit):
+              axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              extra = axioms - allowed
+              assert not extra, f"Disallowed axioms: {extra}"
+          assert "CrouzeixAttainment.cb_sector_bound_strict_below_three_halves" in audit
+          assert "CrouzeixAttainment.paulsen_condition_strict_drop" in audit
+          assert "CrouzeixAttainment.sylvester_decoupling_strict_margin" in audit
+          assert "CrouzeixAttainment.disk_contact_collinearity" in audit
+          print("LEAN_AUDIT_PASS")
+          PY

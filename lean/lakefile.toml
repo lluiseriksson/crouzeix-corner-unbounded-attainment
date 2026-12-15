@@ -1,0 +1,7 @@
+name = "crouzeix_attainment"
+version = "0.1.0"
+defaultTargets = ["CrouzeixAttainment"]
+
+[[lean_lib]]
+name = "CrouzeixAttainment"
+moreLeanArgs = ["-DwarningAsError=true"]

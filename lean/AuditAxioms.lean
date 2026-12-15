@@ -1,0 +1,13 @@
+import CrouzeixAttainment
+
+#print axioms CrouzeixAttainment.cb_threshold_exact_square
+#print axioms CrouzeixAttainment.cb_quadratic_factor_identity
+#print axioms CrouzeixAttainment.cb_sector_bound_strict_below_three_halves
+#print axioms CrouzeixAttainment.cb_sector_bound_exact_at_three_tenths
+#print axioms CrouzeixAttainment.cb_sector_bound_exceeds_three_halves
+#print axioms CrouzeixAttainment.kcb_pi_4_enclosure
+#print axioms CrouzeixAttainment.kcb_pi_3_enclosure
+#print axioms CrouzeixAttainment.paulsen_condition_strict_drop
+#print axioms CrouzeixAttainment.sylvester_decoupling_strict_margin
+#print axioms CrouzeixAttainment.disk_contact_collinearity
+#print axioms CrouzeixAttainment.lens_pi4_and_hadamard_certificates
